@@ -5,7 +5,7 @@ import {
   type ThreeEvent,
 } from "@react-three/fiber"
 import type { Group } from "three"
-import { useCursor } from "@react-three/drei"
+import { useCursor, Html } from "@react-three/drei"
 import type { Planet } from "../data/planets"
 import PlanetMesh from "./PlanetMesh"
 
@@ -13,12 +13,15 @@ type PlanetObjectProps = {
   planet: Planet
   selected: boolean
   onSelect: (planetId: string, planetGroup: Group) => void
+  showLabels: boolean
+  viewMode: "visual" | "scale"
 }
 
 export default function PlanetObject({
   planet,
   selected,
   onSelect,
+  showLabels,
 }: PlanetObjectProps) {
   const orbitRef = useRef<Group | null>(null)
   const planetPositionRef = useRef<Group | null>(null)
@@ -45,9 +48,16 @@ export default function PlanetObject({
   useFrame(orbitPlanet)
   useCursor(hovered)
 
-  return (
+
+ return (
     <group ref={orbitRef} >
       <group ref={planetPositionRef} position={[planet.orbitRadius, 0, 0]}>
+        {showLabels && (
+          <Html position={[0, planet.radius + 0.3, 0]} center>
+            {planet.name}
+          </Html>
+        )}
+        
         <PlanetMesh
           radius={planet.radius}
           color={planet.color}

@@ -12,12 +12,16 @@ type SpaceSceneProps = {
     planets: Planet[]
     selectedId: string | null
     onSelect: (planetId: string | null) => void
+    showLabels: boolean
+    viewMode: "visual" | "scale"
 }
 
 export default function SpaceScene({
     planets,
     selectedId,
     onSelect,
+    showLabels,
+    viewMode,
 }: SpaceSceneProps) {
     function renderPlanet(planet: Planet) {
         return (
@@ -26,6 +30,8 @@ export default function SpaceScene({
               planet={planet}
               selected={selectedId === planet.id}
               onSelect={handlePlanetSelect}
+              showLabels={showLabels}
+              viewMode={viewMode}
             />
         )
     }

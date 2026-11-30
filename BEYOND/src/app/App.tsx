@@ -19,6 +19,8 @@ export default function App() {
         planets={planets}
         selectedId={selectedId}
         onSelect={handleSelectPlanet}
+        showLabels={true}
+        viewMode={"visual"}
       />
       <p
         style={{
