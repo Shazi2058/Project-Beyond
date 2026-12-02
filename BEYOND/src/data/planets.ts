@@ -6,6 +6,8 @@ export type Planet = {
     orbitSpeed: number
     rotationSpeed: number
     color: string
+    diameterKm: number
+    hasRings?: boolean
 }
 
 export const planets: Planet[] = [
@@ -17,6 +19,7 @@ export const planets: Planet[] = [
     orbitSpeed: 0.8,
     rotationSpeed: 0.7,
     color: "#b5b2aa",
+    diameterKm: 4879,
   },
   {
     id: "venus",
@@ -26,6 +29,7 @@ export const planets: Planet[] = [
     orbitSpeed: 0.62,
     rotationSpeed: 0.5,
     color: "#d7b477",
+    diameterKm: 12104,
   },
   {
     id: "earth",
@@ -35,6 +39,7 @@ export const planets: Planet[] = [
     orbitSpeed: 0.5,
     rotationSpeed: 0.9,
     color: "#4c8bd8",
+    diameterKm: 12742,
   },
   {
     id: "mars",
@@ -44,6 +49,7 @@ export const planets: Planet[] = [
     orbitSpeed: 0.4,
     rotationSpeed: 0.8,
     color: "#c76d4b",
+    diameterKm: 6779,
   },
   {
     id: "jupiter",
@@ -53,6 +59,7 @@ export const planets: Planet[] = [
     orbitSpeed: 0.22,
     rotationSpeed: 1.2,
     color: "#c9a27c",
+    diameterKm: 139820,
   },
   {
     id: "saturn",
@@ -62,6 +69,8 @@ export const planets: Planet[] = [
     orbitSpeed: 0.16,
     rotationSpeed: 1,
     color: "#d6c18a",
+    diameterKm: 116460,
+    hasRings: true,
   },
   {
     id: "uranus",
@@ -71,6 +80,7 @@ export const planets: Planet[] = [
     orbitSpeed: 0.12,
     rotationSpeed: 0.6,
     color: "#7dcbd0",
+    diameterKm: 50724,
   },
   {
     id: "neptune",
@@ -80,5 +90,6 @@ export const planets: Planet[] = [
     orbitSpeed: 0.09,
     rotationSpeed: 0.55,
     color: "#527ad1",
+    diameterKm: 49244,
   },
 ]

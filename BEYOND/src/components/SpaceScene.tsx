@@ -14,6 +14,7 @@ type SpaceSceneProps = {
     onSelect: (planetId: string | null) => void
     showLabels: boolean
     viewMode: "visual" | "scale"
+    reducedMotion: boolean
 }
 
 export default function SpaceScene({
@@ -22,6 +23,7 @@ export default function SpaceScene({
     onSelect,
     showLabels,
     viewMode,
+    reducedMotion,
 }: SpaceSceneProps) {
     function renderPlanet(planet: Planet) {
         return (
@@ -32,6 +34,7 @@ export default function SpaceScene({
               onSelect={handlePlanetSelect}
               showLabels={showLabels}
               viewMode={viewMode}
+              reducedMotion={reducedMotion}
             />
         )
     }
@@ -50,13 +53,16 @@ export default function SpaceScene({
 
   return (
         <Canvas
-            camera={{ position: [0, 12, 18], fov: 50 }}
+            camera={{ position: [12, 14, 24], fov: 50 }}
             onPointerMissed={clearSelection}
         >
-            <CameraRig focusObject={focusObject}/>
+            <CameraRig 
+            focusObject={focusObject}
+            reducedMotion={reducedMotion}
+            />
             <color attach="background" args={["#050816"]} />
-            <Starfield />
-      <Sun />
+            <Starfield reduced={reducedMotion}/>
+      <Sun selected={selectedId === "sun"} onSelect={handlePlanetSelect} />
       <ambientLight intensity={0.4} />
       {planets.map(renderPlanet)}
             <OrbitControls enableDamping minDistance={4} maxDistance={30} />

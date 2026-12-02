@@ -4,13 +4,17 @@ import { useRef } from 'react'
 
 interface CameraRigProps {
   focusObject: Group | null
+  reducedMotion: boolean
 }
 
 const OVERVIEW_POSITION = new Vector3(0, 20, 50); // std pos
 const OVERVIEW_TARGET = new Vector3(0, 0, 0);     // center
 const FOCUS_OFFSET = new Vector3(0, 3, 10); // so we dont go inside the planet
 
-export function CameraRig({ focusObject }: CameraRigProps) {
+export function CameraRig({ 
+  focusObject,
+  reducedMotion,
+ }: CameraRigProps) {
     const {camera} = useThree(); // take camera from useThree
 
     const focusPoint = useRef(new Vector3())
@@ -22,21 +26,32 @@ export function CameraRig({ focusObject }: CameraRigProps) {
         const focusAlpha = 1 - Math.exp(-4 * delta);
         const overviewAlpha = 1 - Math.exp(-2 * delta);
 
-        if (focusObject !== null) {
+    if (focusObject !== null) {
             
-            focusObject.getWorldPosition(focusPoint.current)
+      focusObject.getWorldPosition(focusPoint.current)
 
       targetPosition.current.copy(focusPoint.current).add(FOCUS_OFFSET);
 
-      camera.position.lerp(targetPosition.current, focusAlpha);
-
-      currentLookAt.current.lerp(focusPoint.current, focusAlpha);
-
-      
-    } else {
-      
+      if (reducedMotion) {
+        camera.position.copy(targetPosition.current)
+        currentLookAt.current.copy(focusPoint.current)
+      }
+      else {
+        camera.position.lerp(targetPosition.current, focusAlpha);
+        currentLookAt.current.lerp(focusPoint.current, focusAlpha);
+      }
+    }
+    else
+    {
+      if (reducedMotion) {
+        camera.position.copy(OVERVIEW_POSITION)
+        currentLookAt.current.copy(OVERVIEW_TARGET)
+      }
+      else {
       camera.position.lerp(OVERVIEW_POSITION, overviewAlpha);
       currentLookAt.current.lerp(OVERVIEW_TARGET, overviewAlpha);
+      }
+ 
     }
 
     camera.lookAt(currentLookAt.current);

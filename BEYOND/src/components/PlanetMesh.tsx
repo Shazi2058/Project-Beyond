@@ -10,32 +10,29 @@ type PlanetMeshProps = {
     radius: number
     color: string
     rotationSpeed: number
-    selected: boolean
-    hovered: boolean
-    onClick: (event: ThreeEvent<MouseEvent>) => void
-    onPointerOver: () => void
-    onPointerOut: () => void
+    onClick?: (event: ThreeEvent<MouseEvent>) => void
+    onPointerOver?: () => void
+    onPointerOut?: () => void
+    reducedMotion: boolean
 }
 
 export default function PlanetMesh({
     radius,
     color,
     rotationSpeed,
-    selected,
-    hovered,
     onClick,
     onPointerOver,
     onPointerOut,
+    reducedMotion,
 }: PlanetMeshProps) {
     function rotatePlanet(_state: RootState, delta: number): void {
-        if (meshRef.current) {
+        if (meshRef.current && !reducedMotion) {
             meshRef.current.rotation.y += delta * rotationSpeed
         }
     }
 
     const meshRef = useRef<Mesh | null>(null)
     useFrame(rotatePlanet)
-    const glowIntensity = selected ? 0.9 : hovered ? 0.35 : 0
     
     return (
         <mesh
@@ -45,11 +42,7 @@ export default function PlanetMesh({
             onPointerOut={onPointerOut}
         >
             <sphereGeometry args={[radius, 32, 32]} />
-            <meshStandardMaterial
-                color={color}
-                emissive={color}
-                emissiveIntensity={glowIntensity}
-            />
+            <meshStandardMaterial color={color} />
         </mesh>
     )
 }
