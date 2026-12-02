@@ -39,7 +39,6 @@ The site also works well on phones, can be used with a keyboard, and has a _redu
 ## Design & Figma
 
 - **Figma File:** [BEYOND Design File](https://www.figma.com/design/giZzSDUiN42tZfkBwmLetL/BEYOND-%E2%80%94-Universe-Explorer--Mockup-?node-id=0-1&t=YpHUQnEw6b4EjOgS-1) 
-- **Exported Assets & Tokens:** Stored in `./design/` (screens, icons, and design tokens) when exported for the repository.
 
 ---
 
