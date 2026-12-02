@@ -32,6 +32,14 @@ The site also works well on phones, can be used with a keyboard, and has a _redu
 - **Framer Motion** – smooth animations
 - **Firebase** (Authentication and Firestore) – optional sign-in and saving online
 - **NASA APIs** – real pictures and data
+- **Figma** – UI/UX design, wireframes, and exported design assets
+
+---
+
+## Design & Figma
+
+- **Figma File:** [BEYOND Design File](https://www.figma.com/design/giZzSDUiN42tZfkBwmLetL/BEYOND-%E2%80%94-Universe-Explorer--Mockup-?node-id=0-1&t=YpHUQnEw6b4EjOgS-1) 
+- **Exported Assets & Tokens:** Stored in `./design/` (screens, icons, and design tokens) when exported for the repository.
 
 ---
 
@@ -105,4 +113,3 @@ Optional: add `VITE_NASA_API_KEY` if you have a NASA API key. If you leave it em
 - [NASA Planetary Fact Sheets](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) – the base for the planet numbers.
 
 Open-source tools used: TypeScript (Apache 2.0), React, Redux Toolkit, React Router, three.js, React Three Fiber, drei, Framer Motion (all MIT), the Firebase SDK (Apache 2.0), and the Space Grotesk and Inter fonts (SIL Open Font License).
-
