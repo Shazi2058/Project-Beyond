@@ -1,11 +1,12 @@
 import { Canvas } from "@react-three/fiber"
 import { OrbitControls } from "@react-three/drei"
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib"
 import type { Planet } from "../data/planets"
 import PlanetObject from "./PlanetObject"
 import Sun from "./Sun"
 import Starfield from "./Starfield"
 import { CameraRig } from "./CameraRig"
-import { useState } from "react"
+import { useState, useRef } from "react"
 import type { Group } from "three"
 
 type SpaceSceneProps = {
@@ -14,7 +15,10 @@ type SpaceSceneProps = {
     onSelect: (planetId: string | null) => void
     showLabels: boolean
     viewMode: "visual" | "scale"
-    reducedMotion: boolean
+    reducedMotion?: boolean
+    reduced?: boolean
+    intro?: boolean
+    nonce?: number
 }
 
 export default function SpaceScene({
@@ -23,8 +27,15 @@ export default function SpaceScene({
     onSelect,
     showLabels,
     viewMode,
-    reducedMotion,
+    reducedMotion = false,
+    reduced,
+    intro = false,
+    nonce = 0,
 }: SpaceSceneProps) {
+    const reducedValue = reduced ?? reducedMotion
+    const tracker = useRef(new Map<string, Group>())
+    const controlsRef = useRef<OrbitControlsImpl | null>(null)
+
     function renderPlanet(planet: Planet) {
         return (
             <PlanetObject
@@ -34,7 +45,8 @@ export default function SpaceScene({
               onSelect={handlePlanetSelect}
               showLabels={showLabels}
               viewMode={viewMode}
-              reducedMotion={reducedMotion}
+              reducedMotion={reducedValue}
+              tracker={tracker.current}
             />
         )
     }
@@ -55,17 +67,24 @@ export default function SpaceScene({
         <Canvas
             camera={{ position: [12, 14, 24], fov: 50 }}
             onPointerMissed={clearSelection}
+            dpr={[1, 1.75]}
+            className="scene-canvas"
         >
             <CameraRig 
             focusObject={focusObject}
-            reducedMotion={reducedMotion}
+            reducedMotion={reducedValue}
+            tracker={tracker.current}
+            selectedId={selectedId}
+            intro={intro}
+            nonce={nonce}
+            controls={controlsRef}
             />
             <color attach="background" args={["#050816"]} />
-            <Starfield reduced={reducedMotion}/>
-      <Sun selected={selectedId === "sun"} onSelect={handlePlanetSelect} />
+            <Starfield reduced={reducedValue}/>
+      <Sun selected={selectedId === "sun"} onSelect={handlePlanetSelect} reduced={reducedValue} />
       <ambientLight intensity={0.4} />
       {planets.map(renderPlanet)}
-            <OrbitControls enableDamping minDistance={4} maxDistance={30} />
+            <OrbitControls ref={controlsRef} enableDamping minDistance={4} maxDistance={30} />
         </Canvas>
   )
 }

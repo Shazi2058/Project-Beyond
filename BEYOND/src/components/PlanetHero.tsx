@@ -34,6 +34,9 @@ export default function PlanetHero({
       <PlanetMesh
         radius={heroRadius}
         color={planet.color}
+        planetId={planet.id}
+        planet={{ id: planet.id, colors: [planet.color] }}
+        hasRings={planet.hasRings}
         rotationSpeed={rotationSpeed}
         reducedMotion={reducedMotion}
       />

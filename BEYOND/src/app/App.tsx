@@ -41,7 +41,7 @@ export default function App() {
   const selectedName = selectedId === "sun" ? "Sun" : selectedPlanet?.name
 
   return (
-    <main style={{ width: '100vw', height: '100vh', position: 'relative' }}>
+    <main className="scene-container" style={{ width: '100vw', height: '100vh', position: 'relative' }}>
       <SpaceScene
         planets={planets}
         selectedId={selectedId}
@@ -49,6 +49,9 @@ export default function App() {
         showLabels={true}
         viewMode={viewMode}
         reducedMotion={reducedMotion}
+        reduced={reducedMotion}
+        intro={false}
+        nonce={0}
       />
       <button
         type="button"

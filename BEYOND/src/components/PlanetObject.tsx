@@ -4,7 +4,7 @@ import {
   type RootState,
   type ThreeEvent,
 } from "@react-three/fiber"
-import { DoubleSide, type Group } from "three"
+import type { Group } from "three"
 import { useCursor, Html } from "@react-three/drei"
 import type { Planet } from "../data/planets"
 import PlanetMesh from "./PlanetMesh"
@@ -17,6 +17,9 @@ type PlanetObjectProps = {
   showLabels: boolean
   viewMode: "visual" | "scale"
   reducedMotion: boolean
+  tracker?: Map<string, Group>
+  speedRef?: { multiplier: number }
+  trackerKey?: string
 }
 
 const LARGEST_PLANET_DIAMETER_KM = 139820
@@ -29,14 +32,32 @@ export default function PlanetObject({
   showLabels,
   viewMode,
   reducedMotion,
+  tracker,
+  speedRef,
+  trackerKey,
 }: PlanetObjectProps) {
-  const orbitRef = useRef<Group | null>(null)
   const planetPositionRef = useRef<Group | null>(null)
+  const orbitAngleRef = useRef(
+    planet.orbitRadius * 0.73 + planet.id.length * 0.41,
+  )
   const [hovered, setHovered] = useState(false)
 
   function orbitPlanet(_state: RootState, delta: number): void {
-    if (orbitRef.current === null || reducedMotion) return
-    orbitRef.current.rotation.y += planet.orbitSpeed * delta
+    if (planetPositionRef.current === null) return
+
+    if (!reducedMotion) {
+      orbitAngleRef.current +=
+        planet.orbitSpeed * delta * (speedRef?.multiplier ?? 1)
+    }
+
+    const angle = orbitAngleRef.current
+    planetPositionRef.current.position.set(
+      Math.cos(angle) * planet.orbitRadius,
+      0,
+      Math.sin(angle) * planet.orbitRadius,
+    )
+
+    if (tracker) tracker.set(trackerKey ?? planet.id, planetPositionRef.current)
   }
 
   function selectPlanet(event: ThreeEvent<MouseEvent>): void {
@@ -62,12 +83,13 @@ export default function PlanetObject({
         LARGEST_DISPLAY_RADIUS
 
   return (
-    <group ref={orbitRef} >
+    <group>
       <group ref={planetPositionRef} position={[planet.orbitRadius, 0, 0]}>
         {showLabels && (
           <Html
             position={[0, displayRadius + 0.3, 0]}
             center
+            className={`scene-label${selected ? " is-selected" : ""}`}
             style={{ pointerEvents: "none" }}
           >
             {planet.name}
@@ -78,23 +100,12 @@ export default function PlanetObject({
           strength={selected ? 1 : hovered ? 0.45 : 0}
           reducedMotion={reducedMotion}
         />
-        {planet.hasRings && (
-          <mesh rotation={[Math.PI / 2, 0, 0]}>
-            <ringGeometry
-              args={[displayRadius * 1.3, displayRadius * 2.5, 64]}
-            />
-            <meshStandardMaterial
-              color="#c7ad7b"
-              side={DoubleSide}
-              transparent
-              opacity={0.75}
-              roughness={0.85}
-            />
-          </mesh>
-        )}
         <PlanetMesh
           radius={displayRadius}
           color={planet.color}
+          planetId={planet.id}
+          planet={{ id: planet.id, colors: [planet.color] }}
+          hasRings={planet.hasRings}
           rotationSpeed={planet.rotationSpeed}
           onClick={selectPlanet}
           onPointerOver={startHover}

@@ -5,6 +5,7 @@ import './styles/global.css'
 import './styles/layout.css'
 import './styles/components.css'
 import './styles/animations.css'
+import './styles/scene.css'
 
 const rootElement = document.getElementById('root')
 
