@@ -1,0 +1,29 @@
+.scene-container,
+.scene-canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  background: #050816;
+}
+
+.scene-label {
+  color: #dce9ff;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-shadow: 0 1px 8px #050816;
+  background: rgba(7, 11, 24, 0.72);
+  box-shadow: 0 0 16px rgba(112, 112, 255, 0.16);
+  pointer-events: none;
+  animation: scene-label-in 180ms ease-out;
+}
+
+.scene-label.is-selected {
+  color: #ffffff;
+  background: rgba(86, 91, 180, 0.82);
+  box-shadow: 0 0 20px rgba(132, 132, 255, 0.42);
+}

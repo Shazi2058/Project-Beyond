@@ -1,0 +1,205 @@
+@media (max-width: 1100px) {
+  .planets-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .discoveries-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .achievements-strip {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .planet-facts-grid,
+  .related-images-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .mode-caption {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .page {
+    width: min(calc(100% - 32px), var(--max-width));
+    padding-top: 88px;
+  }
+  .app-header {
+    height: auto;
+    min-height: 58px;
+    padding: 8px 16px;
+  }
+  .brand strong {
+    display: none;
+  }
+  .primary-nav {
+    overflow-x: auto;
+  }
+  .nav-link {
+    white-space: nowrap;
+    padding: 8px;
+  }
+  .profile-avatar {
+    flex: 0 0 34px;
+  }
+  .section-banner {
+    align-items: start;
+    flex-direction: column;
+  }
+  .app-footer {
+    width: calc(100% - 32px);
+    grid-template-columns: 1fr 1fr;
+  }
+  .planets-grid,
+  .discoveries-grid,
+  .collection-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .planet-hero {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .planet-hero-art {
+    height: 300px;
+  }
+  .planet-stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .planet-facts-grid,
+  .related-images-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .explore-view {
+    min-height: 680px;
+    padding: 58px 16px 16px;
+  }
+  .explore-canvas-wrap {
+    height: 520px;
+  }
+  .planet-info-panel {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 12px;
+    width: auto;
+    max-height: 56%;
+  }
+  .tour-card {
+    left: 12px;
+    bottom: 12px;
+  }
+  .dock-buttons {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .scale-stage-card {
+    grid-template-columns: 1fr 1fr;
+  }
+  .metric-row {
+    grid-template-columns: 120px 1fr 1fr;
+  }
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .image-viewer-dialog {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .image-viewer-dialog img {
+    height: 48vh;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-header {
+    gap: 8px;
+  }
+  .primary-nav .nav-link:nth-last-child(n + 4) {
+    display: none;
+  }
+  .profile-avatar {
+    display: none;
+  }
+  .page {
+    width: calc(100% - 24px);
+  }
+  h1 {
+    font-size: 2.5rem;
+  }
+  .explore-controls-bar {
+    height: auto;
+    flex-wrap: wrap;
+  }
+  .explore-canvas-wrap {
+    height: 470px;
+  }
+  .dock-hint {
+    text-align: center;
+  }
+  .dock-buttons {
+    width: 100%;
+    justify-content: start;
+  }
+  .dock-planet-btn {
+    flex: 0 0 auto;
+  }
+  .planets-grid,
+  .discoveries-grid,
+  .collection-cards-grid,
+  .planet-stat-grid,
+  .planet-facts-grid,
+  .related-images-grid,
+  .achievements-strip {
+    grid-template-columns: 1fr;
+  }
+  .planet-card-art {
+    height: 210px;
+  }
+  .featured-apod-card {
+    min-height: 280px;
+    align-items: start;
+    flex-direction: column;
+  }
+  .discovery-search-form {
+    width: 100%;
+  }
+  .filter-bar {
+    overflow-x: auto;
+  }
+  .filter-chip {
+    flex: 0 0 auto;
+  }
+  .saved-entry-card {
+    padding: 12px;
+  }
+  .note-editor {
+    grid-template-columns: 1fr;
+  }
+  .scale-stage-card {
+    grid-template-columns: 1fr;
+  }
+  .metric-row {
+    grid-template-columns: 1fr;
+  }
+  .metric-bar-track {
+    max-width: 100%;
+  }
+  .compare-controls {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .preference-row {
+    align-items: start;
+    flex-direction: column;
+  }
+  .app-footer {
+    grid-template-columns: 1fr;
+  }
+  .image-viewer-dialog img {
+    height: 38vh;
+  }
+  .planet-info-panel {
+    max-height: 62%;
+  }
+  .tour-card {
+    width: calc(100% - 24px);
+  }
+}
