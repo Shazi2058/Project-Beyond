@@ -1,114 +1,136 @@
-# BEYOND — Universe Explorer
+# BEYOND — Mid-project review
 
-BEYOND is a website where you can explore space. You can fly around a 3D solar system, learn about the planets, look at real NASA pictures and save your favorites in your own collection called **My Universe**.
+**Group:** Undefined Behavior · **Course:** Interaction Programming and the Dynamic Web (DH2642)
+**Team:** Muhammad Shahwaiz Abbasi, Husien Jewad, Samat Chowdhury, Rafael Mussie Berhe
 
-It is a school-style, educational project. It is not made by NASA and it is not connected to NASA.
+- Deployed app: [BEYOND](https://dh2642test.web.app/)
+- Git repository: [BEYOND GitHub](https://github.com/Shazi2058/Project-Beyond)
 
----
+## 1. What is BEYOND?
 
-## What can you do on BEYOND?
+BEYOND is an interactive 3D space explorer. Instead of showing space facts as plain text pages, it puts live NASA photos and planet facts inside a 3D solar system you can fly around. You can open a planet to read its numbers and see NASA pictures of it, browse NASA's Astronomy Picture of the Day and the NASA image library, and save favourite planets and pictures (with your own notes) to a personal collection called **My Universe**, which is stored per user in the cloud.
 
-- **Explore** – A 3D solar system. Click a planet to fly to it. You can zoom and move around. There is a _Visual_ mode (looks nice) and a _Scale_ mode (closer to real sizes).
-- **Grand Tour** – A guided trip past all eight planets, with a short story at each stop.
-- **Planets** – A page for each of the 8 planets. You see a 3D planet, key numbers, fun facts, moons, rings and NASA pictures.
-- **Compare** – Put two planets next to each other and see how they are different.
-- **Discoveries** – The NASA _Astronomy Picture of the Day_ and a search for NASA images. You can filter by planets, galaxies, nebulae, stars and missions, and open any picture in full screen.
-- **Search** – One search box for the whole site, with suggestions and a "Surprise me" button.
-- **My Universe** – Your saved planets and images. You can add notes, earn points and unlock achievements.
-- **Profile** – Sign in or out and change your settings.
-- **Extra fun** – A daily quiz, a weight calculator ("how much would I weigh on Mars?"), a moons diagram and a close-up of Saturn's rings.
+Built with TypeScript, React, Vite, Redux Toolkit, React Router, Three.js (React Three Fiber + drei) and Firebase (Authentication + Firestore). The code follows MVP: **model** (Redux) → **presenters** → **views**, and all side effects (saving, fetching, toasts) run through the model.
 
-The site also works well on phones, can be used with a keyboard, and has a _reduced motion_ option for people who do not like a lot of movement.
+## 2. What we have done so far
 
----
+This build is the first half of the site.
 
-## Built with
+| Part                      | Who    | What works                                                                                                                                                                                                                                                                      |
+| ------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Application state         | Abbasi | Redux store with slices, thunks and a side-effect layer; save/remove planets and images, notes, points and achievements, preferences                                                                                                                                            |
+| Sign-in and per-user data | Abbasi | Google and email/password sign-in, sign-out, errors shown to the user; each user's data lives in `users/{uid}/...` in Firestore, is loaded only after login and wiped on logout; Firestore security rules; offline "local mode" when no Firebase keys are set                   |
+| 3D solar system           | Husien | Starfield, Sun, eight textured planets orbiting and rotating, Saturn's rings, hover/selection glow, camera that flies to the selected planet and back, Visual and Scale modes, reduced-motion support, rotating 3D planet on each planet page                                   |
+| Planet data and NASA APIs | Samat  | Eight-planet dataset (NASA fact-sheet numbers), NASA Astronomy Picture of the Day, NASA Image and Video Library search with filters and paging, caching and timeouts                                                                                                            |
+| Pages, layout and styling | Rafael | Navigation and footer, intro screen, Explore page with planet info panel, Planets list, Planet detail page, Discoveries page (picture of the day, search, filters, full-screen viewer), My Universe, Profile, loading/empty/error states, responsive CSS for desktop and mobile |
 
-- **TypeScript** – JavaScript with types, so mistakes are found early
-- **React** and **Vite** – the app and the dev tools
-- **Redux Toolkit** – keeps the app's data in one place
-- **React Router** – the different pages
-- **Three.js** with **React Three Fiber** and **drei** – the 3D scene
-- **Framer Motion** – smooth animations
-- **Firebase** (Authentication and Firestore) – optional sign-in and saving online
-- **NASA APIs** – real pictures and data
-- **Figma** – UI/UX design, wireframes, and exported design assets
+**Pages in this build:** Explore `/`, Planets `/planets`, Planet detail `/planets/:id`, Discoveries `/discoveries`, My Universe `/collection`, Profile `/profile` (sign-in and settings).
 
----
+**Data from APIs:** the Discoveries page and planet pages show live data from the NASA APOD API and the NASA Image and Video Library API.
 
-## Design & Figma
+**Authentication** follows the course guide: Firebase `onAuthStateChanged` feeds the model's `user`; the user's data is read only after sign-in and discarded on sign-out; the sign-in form shows sign-in/sign-up errors. Visitors who are not signed in can still browse (their saved items stay in the browser). For a deployed domain, add it under Firebase Console → Authentication → Settings → Authorized domains.
 
-- **Figma File:** [BEYOND Design File](https://www.figma.com/design/giZzSDUiN42tZfkBwmLetL/BEYOND-%E2%80%94-Universe-Explorer--Mockup-?node-id=0-1&t=YpHUQnEw6b4EjOgS-1) 
+## 3. What we still plan to do
 
----
+- Search page (one search box for the whole site) and About/credits page
+- **Compare page** – two planets side by side with animated size, distance, day, gravity and moon bars
+- **Grand Tour** – guided camera tour from planet to planet with short descriptions
+- Moon orbit map and Saturn ring close-up on the planet pages (data for them is already in `src/data/moons.ts`)
+- Weight calculator on the planet pages
+- Use the Solar System OpenData API (planet data is currently a local dataset) and the NASA fallback picture for APOD
+- Page and panel transitions with Framer Motion, simplified 3D fallback for weak mobile devices
+- User testing with students (think-aloud sessions from the proposal) and fixes from the results
+- Final polish, accessibility check, tests of the model, final deployment
 
-## How to run it
-
-You need [Node.js](https://nodejs.org/) installed.
+## 4. How to run
 
 ```bash
-# 1. Install the packages
 npm install
-
-# 2. Start the site
-npm run dev
+cp .env.example .env     # optional: add Firebase keys; empty = local mode
+npm run dev              # http://localhost:5173
+npm run build            # production build in dist/
 ```
 
-Then open **http://localhost:5173** in your browser.
+We are using NASA's DEMO_KEY for now, which is rate-limited. For the final version, we will sign up with NASA and follow their process to get our own API key.
 
-Other commands:
+## 5. Project file structure
 
-```bash
-npm run build     # makes the final website in the "dist" folder
-npm run preview   # lets you test the built website
+```
+index.html              Page shell, fonts and the root element
+package.json            Dependencies and scripts
+tsconfig.json           TypeScript settings
+vite.config.ts          Vite build settings (React plugin, code splitting)
+firebase.json           Firebase Hosting + Firestore rules settings
+firestore.rules         Security rules: a user can only read/write their own data
+.env                    Firebase keys and NASA API-key
+public/favicon.svg      Site icon
+src/
+├── main.tsx            Entry point: store, router and global styles; starts the sign-in listener
+├── vite-env.d.ts       Types for environment variables
+├── app/                Routing and app shell
+│   ├── App.tsx         Connects presenters to the Redux store (selectors → data, thunks → actions)
+│   ├── routes.tsx      URL → presenter
+│   ├── navigation.ts   Items of the main menu
+│   ├── features.ts     Switches parts of the site on/off (mid-review build)
+│   └── useReducedMotion.ts  Reads the motion setting for the 3D scenes
+├── model/              Application state (Redux Toolkit)
+│   ├── store.ts        Creates the store and exports its types
+│   ├── hooks.ts        Typed useAppSelector / useAppDispatch
+│   ├── types.ts        Shared TypeScript types of the data
+│   ├── selectors.ts    The only way presenters read the state
+│   ├── thunks.ts       Every user action (save, visit, compare, search, sign in…)
+│   ├── sideEffects.ts  Reacts to state changes: saves to database, toast timers
+│   ├── startup.ts      Listens for sign-in and loads/clears the user's data
+│   ├── planetsSlice.ts      Planet list, selected planet, view mode, tour step
+│   ├── discoverySlice.ts    NASA picture of the day, image search, planet images
+│   ├── collectionSlice.ts   Saved items (My Universe)
+│   ├── comparisonSlice.ts   The two planets being compared
+│   ├── progressSlice.ts     Points, history, explored planets, achievements
+│   ├── userSlice.ts         Signed-in user, sign-in state, preferences
+│   ├── uiSlice.ts           Toasts, image viewer, intro seen
+│   ├── achievements.ts      Achievement rules and point values
+│   ├── items.ts             Turns a planet/image into a saved item
+│   └── helpers.ts           Small data helpers (lists, progress view, site search)
+├── persistence/        Everything about Firebase (nothing else touches it)
+│   ├── firebase.ts     Starts Firebase from the .env keys
+│   ├── authSource.ts   Register, sign in (email/Google), sign out, auth listener
+│   └── userPersistence.ts   Per-user Firestore documents (or browser storage in local mode)
+├── sources/            NASA API calls (no fetching inside views)
+│   ├── http.ts         Fetch with timeout, caching and clear errors
+│   ├── apodSource.ts   Astronomy Picture of the Day
+│   └── nasaImageSource.ts   NASA image search with filters and paging
+├── data/               Static data
+│   ├── planets.ts      Planet facts (diameter, distance, moons, descriptions…)
+│   ├── scenePlanets.ts 3D values per planet (size, orbit, speed, colour, rings)
+│   ├── catalogue.ts    Joins facts + 3D values into the one planet list the app uses
+│   ├── tour.ts         Grand Tour stops
+│   ├── moons.ts        Moon and Saturn ring data (for the coming moon/ring tools)
+│   └── discoveries.ts  Featured discoveries (for later use)
+├── presenters/         Thin glue: take data + actions, render one view
+│   ├── Explore / Planets / Planet / Discoveries / Collection / Compare / Profile Presenter.tsx
+│   └── LayoutPresenter.tsx  Page frame (menu, content, footer)
+├── views/              Pure screens (props in, events out; no store access)
+│   ├── ExploreView.tsx      3D area, controls, intro, planet panel
+│   ├── PlanetsView.tsx      Grid of the eight planets
+│   ├── PlanetView.tsx       One planet: 3D hero, statistics, facts, NASA images
+│   ├── DiscoveriesView.tsx  Picture of the day, search, filters, results
+│   ├── CollectionView.tsx   My Universe: achievements, saved items, notes
+│   ├── CompareView.tsx      Side-by-side comparison (off in this build)
+│   └── ProfileView.tsx      Account, level and settings
+├── components/         Reusable pieces
+│   ├── SpaceScene.tsx, Starfield.tsx, Sun.tsx, PlanetObject.tsx, PlanetMesh.tsx,
+│   │   PlanetGlow.tsx, CameraRig.tsx, PlanetHero.tsx, planetTexture.js   The 3D scene (Husien)
+│   ├── SpaceSceneConnector.tsx, PlanetHeroConnector.tsx   Plug the 3D scene into the app
+│   ├── SceneBoundary.tsx    Falls back to simple buttons if 3D cannot start
+│   ├── Navigation.tsx, Footer.tsx, PlanetInfoPanel.tsx, DiscoveryCard.tsx,
+│   │   SaveButton.tsx, SearchBox.tsx, ImageViewer.tsx, TourCard.tsx
+│   ├── AccountPanel.tsx     Sign-in / register / sign-out form
+│   ├── States.tsx           Loading, empty and error states
+│   └── Toasts.tsx           Pop-up messages
+├── styles/             global, layout, components, animations, scene (3D labels), responsive CSS
+└── types/ui.ts         Types for views and presenters (re-uses the model types)
 ```
 
-### Two ways to use it
+## 6. Credits
 
-**1. Local mode (the easy way)**
-You do not need to set up anything. Your saved items are kept in your own browser, and they stay in sync between browser tabs.
-
-**2. Online mode (with Firebase)**
-Use this if you want accounts and saving on many devices.
-
-1. Open `./firebase.ts`.
-2. Fill in your Firebase web app keys:
-   ```ts
-   apiKey: "apiKey",
-   authDomain: "authDomain",
-   projectId: "projectId",
-   appId: "appId",
-   ```
-3. In the Firebase console, turn on **Email/Password** and **Google** sign-in.
-4. Create a **Firestore** database.
-5. Publish the rules from `firestore.rules`. These rules make sure each user can only read and write their own data.
-
-Optional: add `VITE_NASA_API_KEY` if you have a NASA API key. If you leave it empty, the site uses `DEMO_KEY`.
-
-> Never share your Firebase keys and never put them on a public GitHub page.
-
----
-
-## Pages
-
-| Page              | Address                                        |
-| ----------------- | ---------------------------------------------- |
-| Explore           | `/`                                            |
-| All planets       | `/planets`                                     |
-| One planet        | `/planets/:id` (for example `/planets/saturn`) |
-| Compare           | `/compare`                                     |
-| Discoveries       | `/discoveries`                                 |
-| Search            | `/search`                                      |
-| My Universe       | `/my-universe`                                 |
-| Profile           | `/profile`                                     |
-| About and credits | `/about`                                       |
-
----
-
-## Data and credits
-
-- [NASA Astronomy Picture of the Day](https://apod.nasa.gov/apod/lib/about_apod.html) – daily image. Some images belong to their photographers. The credit is shown with each image.
-- [NASA Image and Video Library](https://images-api.nasa.gov/) – search results and planet pictures.
-- [NASA Planetary Fact Sheets](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) – the base for the planet numbers.
-
-Open-source tools used: TypeScript (Apache 2.0), React, Redux Toolkit, React Router, three.js, React Three Fiber, drei, Framer Motion (all MIT), the Firebase SDK (Apache 2.0), and the Space Grotesk and Inter fonts (SIL Open Font License).
+Planet numbers are based on the NASA Planetary Fact Sheets. Pictures come from the NASA Image and Video Library and the NASA Astronomy Picture of the Day; credits are shown with each image. BEYOND is a student project and is not affiliated with NASA. Planets in the 3D scene are generated illustrations, and in Visual mode sizes and distances are not to scale.
