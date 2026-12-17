@@ -1,12 +1,70 @@
-import { Canvas } from "@react-three/fiber"
-import { Html, OrbitControls } from "@react-three/drei"
-import { useState } from "react"
-import * as THREE from "three"
+import { Canvas, useFrame } from "@react-three/fiber"
+import { Html, OrbitControls, useCursor } from "@react-three/drei"
+import { useRef, useState } from "react"
+import { DoubleSide } from "three"
 
-export default function MoonOrbits({ planet, moons = [], reduced = false }) {
+function Moon({ moon, index, selected, reduced, onSelect }) {
+  const [hovered, setHovered] = useState(false)
+  const id = moon.id || moon.name || String(index)
+  const distance = Number(moon.orbitRadius) || 2 + index * 0.9
+  const orbitSpeed = Number(moon.orbitSpeed) || 0.38 / (index + 1)
+  const orbitRef = useRef(null)
+
+  useFrame((_state, delta) => {
+    if (orbitRef.current && !reduced) {
+      orbitRef.current.rotation.y += orbitSpeed * delta
+    }
+  })
+
+  useCursor(hovered)
+
+  return (
+    <>
+      <mesh rotation={[Math.PI / 2, 0, 0]} raycast={() => null}>
+        <ringGeometry args={[distance - 0.012, distance + 0.012, 96]} />
+        <meshBasicMaterial
+          color="#7480a8"
+          transparent
+          opacity={selected ? 0.42 : 0.2}
+          side={DoubleSide}
+        />
+      </mesh>
+      <group ref={orbitRef} rotation={[0, index * 2.399, 0]}>
+        <mesh
+          position={[distance, 0, 0]}
+          onClick={(event) => {
+            event.stopPropagation()
+            onSelect(id)
+          }}
+          onPointerOver={() => setHovered(true)}
+          onPointerOut={() => setHovered(false)}
+        >
+          <sphereGeometry args={[Number(moon.radius) || 0.1, 20, 20]} />
+          <meshStandardMaterial
+            color={moon.color || "#b8c2d7"}
+            emissive={selected ? "#6978ff" : "#000000"}
+            emissiveIntensity={selected ? 0.45 : 0}
+          />
+        </mesh>
+        {selected && (
+          <Html position={[distance, 0.22, 0]} center>
+            <div className="scene-label is-selected">{moon.name || moon.id}</div>
+          </Html>
+        )}
+      </group>
+    </>
+  )
+}
+
+export default function MoonOrbits({
+  planet,
+  moons = [],
+  reduced = false,
+}) {
   const [selectedId, setSelectedId] = useState(null)
+  const activeId = selectedId ?? (moons[0]?.id || moons[0]?.name)
   const selectedMoon =
-    moons.find((moon) => moon.id === selectedId) || moons[0] || null
+    moons.find((moon) => (moon.id || moon.name) === activeId) || moons[0] || null
 
   return (
     <div className="scene-container">
@@ -19,49 +77,18 @@ export default function MoonOrbits({ planet, moons = [], reduced = false }) {
           <meshStandardMaterial color={planet?.color || "#b9c3d2"} />
         </mesh>
         {moons.map((moon, index) => {
-          const distance = 2 + index * 0.9
-          const angle = (index / Math.max(moons.length, 1)) * Math.PI * 2
+          const id = moon.id || moon.name || String(index)
           return (
-            <group
-              key={moon.id || moon.name || index}
-              position={[
-                Math.cos(angle) * distance,
-                0,
-                Math.sin(angle) * distance,
-              ]}
-            >
-              <mesh
-                onClick={(event) => {
-                  event.stopPropagation()
-                  setSelectedId(moon.id || moon.name)
-                }}
-              >
-                <sphereGeometry args={[0.09 + index * 0.012, 16, 16]} />
-                <meshStandardMaterial
-                  color={moon.color || "#aeb5c2"}
-                  emissive={selectedId === (moon.id || moon.name) ? "#747cff" : "#000000"}
-                  emissiveIntensity={0.6}
-                />
-              </mesh>
-              <mesh rotation={[Math.PI / 2, 0, 0]}>
-                <ringGeometry args={[distance - 0.01, distance + 0.01, 64]} />
-                <meshBasicMaterial
-                  color="#62719a"
-                  transparent
-                  opacity={0.22}
-                  side={THREE.DoubleSide}
-                />
-              </mesh>
-            </group>
+            <Moon
+              key={id}
+              moon={moon}
+              index={index}
+              selected={activeId === id}
+              reduced={reduced}
+              onSelect={setSelectedId}
+            />
           )
         })}
-        {selectedMoon && (
-          <Html position={[0, 2.2, 0]} center>
-            <div className="scene-label is-selected">
-              {selectedMoon.name || selectedMoon.id}
-            </div>
-          </Html>
-        )}
         <OrbitControls
           enablePan={false}
           enableDamping={!reduced}
@@ -69,7 +96,30 @@ export default function MoonOrbits({ planet, moons = [], reduced = false }) {
           maxDistance={16}
         />
       </Canvas>
-      {selectedMoon?.description && <p>{selectedMoon.description}</p>}
+      {moons.length > 0 ? (
+        <div className="moon-selector" role="group" aria-label="Choose a moon">
+          {moons.map((moon, index) => {
+            const id = moon.id || moon.name || String(index)
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={activeId === id}
+                onClick={() => setSelectedId(id)}
+              >
+                {moon.name || moon.id || `Moon ${index + 1}`}
+              </button>
+            )
+          })}
+        </div>
+      ) : (
+        <p className="visualization-caption">
+          Moon data is supplied by the parent component.
+        </p>
+      )}
+      {selectedMoon?.description && (
+        <p className="visualization-caption">{selectedMoon.description}</p>
+      )}
     </div>
   )
 }

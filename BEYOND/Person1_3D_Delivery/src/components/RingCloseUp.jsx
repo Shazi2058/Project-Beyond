@@ -1,5 +1,5 @@
 import { Canvas } from "@react-three/fiber"
-import { Html, OrbitControls } from "@react-three/drei"
+import { OrbitControls } from "@react-three/drei"
 import { useState } from "react"
 import { DoubleSide } from "three"
 
@@ -11,7 +11,8 @@ const DEFAULT_RINGS = [
 
 export default function RingCloseUp({ planet, rings = DEFAULT_RINGS, reduced = false }) {
   const [selectedId, setSelectedId] = useState(null)
-  const selectedRing = rings.find((ring) => ring.id === selectedId) || null
+  const selectedRing =
+    rings.find((ring) => (ring.id || ring.name) === selectedId) || null
 
   return (
     <div className="scene-container">
@@ -41,14 +42,6 @@ export default function RingCloseUp({ planet, rings = DEFAULT_RINGS, reduced = f
             />
           </mesh>
         ))}
-        {selectedRing && (
-          <Html position={[0, 2.8, 0]} center>
-            <div className="scene-label is-selected">
-              {selectedRing.name}
-              {selectedRing.description ? ` — ${selectedRing.description}` : ""}
-            </div>
-          </Html>
-        )}
         <OrbitControls
           enablePan={false}
           enableDamping={!reduced}
@@ -56,6 +49,29 @@ export default function RingCloseUp({ planet, rings = DEFAULT_RINGS, reduced = f
           maxDistance={14}
         />
       </Canvas>
+      {rings.length > 0 && (
+        <div className="ring-selector" role="group" aria-label="Choose a ring">
+          {rings.map((ring, index) => {
+            const id = ring.id || ring.name || String(index)
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={selectedId === id}
+                onClick={() => setSelectedId(id)}
+              >
+                {ring.name || `Ring ${index + 1}`}
+              </button>
+            )
+          })}
+        </div>
+      )}
+      {selectedRing && (
+        <p className="visualization-caption">
+          {selectedRing.name}
+          {selectedRing.description ? ` — ${selectedRing.description}` : ""}
+        </p>
+      )}
     </div>
   )
 }
