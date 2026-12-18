@@ -1,7 +1,7 @@
 /*
   App.tsx —> connects Rafael's presenters/views to Abbasi's Redux model.
   It reads the store with typed selectors, hands the presenters plain data and a stable
-  `actions` object (each action dispatches ONE thunk). Views never see Redux.
+  `actions` object (each action dispatches ONE thunk). Views never see Redux...
 */
 import React, { lazy, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
