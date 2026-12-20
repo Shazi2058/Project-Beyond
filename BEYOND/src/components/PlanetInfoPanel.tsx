@@ -72,7 +72,10 @@ export function PlanetInfoPanel({
         </div>
         <div>
           <dt>Moons</dt>
-          <dd>{planet.moons ?? "—"}</dd>
+          <dd>
+            {planet.moons ?? "—"}
+            {planet.moonsNote && <small>{planet.moonsNote}</small>}
+          </dd>
         </div>
       </dl>
       {image?.title && <p className="panel-image-caption">{image.title}</p>}

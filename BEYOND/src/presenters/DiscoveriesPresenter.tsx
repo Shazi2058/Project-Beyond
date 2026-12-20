@@ -31,12 +31,10 @@ export function DiscoveriesPresenter({
     }
   });
 
-  const combined: DiscoveryItem[] = state.search.results.length
-    ? state.search.results
-    : [
-        ...(state.apod.data ? [state.apod.data] : []),
-        ...Object.values(state.planetImages).flatMap((p) => p.items),
-      ];
+  const combined: DiscoveryItem[] =
+    state.search.status === "idle"
+      ? Object.values(state.planetImages).flatMap((planet) => planet.items)
+      : state.search.results;
   // The same NASA image can appear for several planets; show each id once.
   const items = combined.filter(
     (item, index) =>

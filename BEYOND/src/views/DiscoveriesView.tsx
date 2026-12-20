@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { DiscoveryItem, RequestStatus } from "../types/ui";
 import { DiscoveryCard } from "../components/DiscoveryCard";
 import { EmptyState, ErrorState, LoadingState } from "../components/States";
@@ -36,6 +36,11 @@ export function DiscoveriesView({
 }: DiscoveriesViewProps) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
+  const [apodImageFailed, setApodImageFailed] = useState(false);
+
+  useEffect(() => {
+    setApodImageFailed(false);
+  }, [apod?.id, apod?.imageUrl]);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -44,7 +49,9 @@ export function DiscoveriesView({
 
   const handleFilterClick = (nextFilter: string) => {
     setFilter(nextFilter);
-    onSearch(query, nextFilter);
+    if (query.trim() || nextFilter !== "all") {
+      onSearch(query, nextFilter);
+    }
   };
 
   return (
@@ -104,23 +111,70 @@ export function DiscoveriesView({
         )}
         {apod && (
           <div className="featured-apod-card">
-            <div>
-              <span className="eyebrow">DISCOVERY OF THE DAY</span>
+            <div className="featured-apod-media">
+              {apod.imageUrl && !apodImageFailed ? (
+                <button
+                  type="button"
+                  className="featured-apod-image-button"
+                  onClick={() => onOpenItem(apod)}
+                  aria-label={`Open ${apod.title} in image viewer`}
+                >
+                  <img
+                    className="featured-apod-image"
+                    src={apod.imageUrl}
+                    alt={apod.title}
+                    onError={() => setApodImageFailed(true)}
+                  />
+                </button>
+              ) : (
+                <div
+                  className="featured-apod-image-fallback img-fallback"
+                  role="img"
+                  aria-label={`Image unavailable: ${apod.title}`}
+                >
+                  Image unavailable
+                </div>
+              )}
+            </div>
+            <div className="featured-apod-content">
+              <span className="eyebrow">
+                {apod.isFallback
+                  ? "ARCHIVED APOD FALLBACK"
+                  : "DISCOVERY OF THE DAY"}
+              </span>
+              {apod.date && (
+                <time className="featured-apod-date" dateTime={apod.date}>
+                  {apod.date}
+                </time>
+              )}
               <h2>{apod.title}</h2>
+              {apod.isFallback && (
+                <p className="featured-apod-fallback-note" role="status">
+                  Live APOD is unavailable. Showing an archived NASA image.
+                </p>
+              )}
               {(apod.description || apod.explanation) && (
-                <p>{apod.description || apod.explanation}</p>
+                <p
+                  className="featured-apod-description"
+                  title={apod.description || apod.explanation}
+                >
+                  {apod.description || apod.explanation}
+                </p>
               )}
               {apod.credit && (
                 <p className="muted-text">Credit: {apod.credit}</p>
               )}
+              {apod.source && (
+                <p className="muted-text">Source: {apod.source}</p>
+              )}
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => onOpenItem(apod)}
+              >
+                View image
+              </button>
             </div>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => onOpenItem(apod)}
-            >
-              View image
-            </button>
           </div>
         )}
       </section>

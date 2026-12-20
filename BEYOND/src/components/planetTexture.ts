@@ -1,10 +1,26 @@
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from "three";
 
-const textureCache = new Map();
+type PlanetTextureInput =
+  | string
+  | {
+      id?: string;
+      color?: string;
+    }
+  | null
+  | undefined;
 
-function createCanvasTexture(seed, painter) {
+const textureCache = new Map<string, CanvasTexture>();
+
+function createCanvasTexture(
+  seed: string,
+  painter: (
+    context: CanvasRenderingContext2D,
+    canvas: HTMLCanvasElement,
+  ) => void,
+): CanvasTexture | null {
   const key = String(seed);
-  if (textureCache.has(key)) return textureCache.get(key);
+  const cachedTexture = textureCache.get(key);
+  if (cachedTexture) return cachedTexture;
 
   const canvas = document.createElement("canvas");
   canvas.width = 512;
@@ -21,9 +37,14 @@ function createCanvasTexture(seed, painter) {
   return texture;
 }
 
-export function getPlanetTexture(planet) {
+export function getPlanetTexture(
+  planet: PlanetTextureInput,
+): CanvasTexture | null {
   const id = typeof planet === "string" ? planet : planet?.id;
-  const fallback = typeof planet === "object" ? planet?.color : "#8aa1bd";
+  const fallback =
+    typeof planet === "object" && planet !== null
+      ? planet.color
+      : "#8aa1bd";
 
   return createCanvasTexture(`planet:${id || fallback}`, (context, canvas) => {
     context.fillStyle = fallback || "#8aa1bd";
@@ -103,7 +124,7 @@ export function getPlanetTexture(planet) {
   });
 }
 
-export function getRingTexture(seed = "saturn") {
+export function getRingTexture(seed = "saturn"): CanvasTexture | null {
   return createCanvasTexture(`ring:${seed}`, (context, canvas) => {
     context.clearRect(0, 0, canvas.width, canvas.height);
     context.fillStyle = "#d9c18a";
@@ -115,7 +136,7 @@ export function getRingTexture(seed = "saturn") {
   });
 }
 
-export function getGlowTexture() {
+export function getGlowTexture(): CanvasTexture | null {
   return createCanvasTexture("glow", (context, canvas) => {
     const gradient = context.createRadialGradient(256, 128, 20, 256, 128, 120);
     gradient.addColorStop(0, "rgba(145,145,255,.8)");
@@ -126,7 +147,7 @@ export function getGlowTexture() {
   });
 }
 
-export function getSunTexture() {
+export function getSunTexture(): CanvasTexture | null {
   return createCanvasTexture("sun", (context, canvas) => {
     const gradient = context.createRadialGradient(256, 128, 10, 256, 128, 180);
     gradient.addColorStop(0, "#fff2a8");

@@ -11,6 +11,7 @@ export interface Planet {
   rotationHours: number;
 
   moons: number;
+  moonCountNote: string;
   ring: boolean;
 
   temperature: {
@@ -48,7 +49,7 @@ export const SUN = {
 };
 
 //All plantets
-export const planets: Planet[] = [
+export const PLANETS: Planet[] = [
   // 1. MERCURY
   {
     id: "mercury",
@@ -62,6 +63,8 @@ export const planets: Planet[] = [
     rotationHours: 1407.6,
 
     moons: 0,
+    moonCountNote:
+      "No known natural moons (NASA Solar System facts, checked 2026-12-20).",
     ring: false,
 
     temperature: {
@@ -104,6 +107,8 @@ export const planets: Planet[] = [
     rotationHours: -5832.5,
 
     moons: 0,
+    moonCountNote:
+      "No known natural moons (NASA Solar System facts, checked 2026-12-20).",
     ring: false,
 
     temperature: {
@@ -146,6 +151,8 @@ export const planets: Planet[] = [
     rotationHours: 23.9,
 
     moons: 1,
+    moonCountNote:
+      "One known natural moon (NASA Solar System facts, checked 2026-12-20).",
     ring: false,
 
     temperature: {
@@ -188,6 +195,8 @@ export const planets: Planet[] = [
     rotationHours: 24.6,
 
     moons: 2,
+    moonCountNote:
+      "Two known natural moons (NASA Solar System facts, checked 2026-12-20).",
     ring: false,
 
     temperature: {
@@ -229,9 +238,9 @@ export const planets: Planet[] = [
     orbitalPeriodDays: 4332.59,
     rotationHours: 9.9,
 
-    // NASA count: 115 officially recognized moons.
-    // Count can change as new moons are confirmed.
     moons: 115,
+    moonCountNote:
+      "115 officially recognized moons (NASA, checked 2026-12-20); the count can change.",
     ring: true,
 
     temperature: {
@@ -273,9 +282,9 @@ export const planets: Planet[] = [
     orbitalPeriodDays: 10759.2,
     rotationHours: 10.7,
 
-    // NASA count: 293 confirmed moons as of June 2026.
-    // Count can change as new moons are confirmed.
     moons: 293,
+    moonCountNote:
+      "293 confirmed moons as of August 2026 (NASA); the count can change.",
     ring: true,
 
     temperature: {
@@ -317,8 +326,9 @@ export const planets: Planet[] = [
     orbitalPeriodDays: 30688.5,
     rotationHours: -17.2,
 
-    // NASA count: 29 known moons as of August 2026.
     moons: 29,
+    moonCountNote:
+      "29 officially recognized moons as of August 2026 (NASA).",
     ring: true,
 
     temperature: {
@@ -361,6 +371,8 @@ export const planets: Planet[] = [
     rotationHours: 16.1,
 
     moons: 16,
+    moonCountNote:
+      "16 officially recognized moons (NASA, checked 2026-12-20).",
     ring: true,
 
     temperature: {
@@ -390,6 +402,9 @@ export const planets: Planet[] = [
     },
   },
 ];
+
+// Backward-compatible lowercase alias for existing project imports.
+export const planets: Planet[] = PLANETS;
 
 //Callback: returns the ID from a planet
 function getPlanetIdCB(planet: Planet): string {

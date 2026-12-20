@@ -43,7 +43,6 @@ export function PlanetView({
         ? Math.round((planet.meanTempC * 9) / 5 + 32)
         : planet.meanTempC
       : null;
-
   const flatArt = planet.imageUrl ? (
     <img src={planet.imageUrl} alt={planet.name} />
   ) : (
@@ -136,6 +135,7 @@ export function PlanetView({
           <div>
             <span>Known moons</span>
             <strong>{planet.moons ?? "—"}</strong>
+            {planet.moonsNote && <small>{planet.moonsNote}</small>}
           </div>
         </div>
       </section>
