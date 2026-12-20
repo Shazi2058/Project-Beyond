@@ -1,0 +1,134 @@
+@media (max-width: 1100px) {
+  .planets-grid,
+  .discoveries-grid,
+  .related-images-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .planet-stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .header-search {
+    width: 170px;
+  }
+  .app-header {
+    gap: 16px;
+    padding: 0 20px;
+  }
+  .nav-link {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 860px) {
+  h1 {
+    font-size: 38px;
+  }
+  .page,
+  .page-narrow,
+  .footer-inner {
+    width: min(calc(100% - 32px), var(--page-w));
+  }
+  .app-header {
+    overflow-x: auto;
+  }
+  .header-search {
+    display: none;
+  }
+  .section-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .planets-grid,
+  .discoveries-grid,
+  .related-images-grid,
+  .collection-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .planet-hero,
+  .moons-panel,
+  .weight-panel,
+  .apod-card,
+  .scale-stage-card {
+    grid-template-columns: 1fr;
+  }
+  .planet-hero-art {
+    height: 320px;
+  }
+  .quiz-answers {
+    grid-template-columns: 1fr 1fr;
+  }
+  .footer-inner {
+    grid-template-columns: 1fr 1fr;
+  }
+  .explore-controls-bar {
+    max-width: calc(100% - 32px);
+    left: 16px;
+  }
+  .planet-info-panel,
+  .tour-card {
+    top: auto;
+    right: 12px;
+    left: 12px;
+    bottom: 96px;
+    width: auto;
+    max-height: 55%;
+  }
+  .intro-hero-overlay {
+    padding: 0 24px;
+  }
+  .intro-title {
+    letter-spacing: 0.16em;
+  }
+  .intro-apod-box {
+    display: none;
+  }
+  .image-viewer-dialog {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .bar-row {
+    grid-template-columns: 70px 1fr 100px;
+  }
+  .rank-summary-box {
+    min-width: 0;
+  }
+  .profile-head h1 {
+    font-size: 30px;
+  }
+}
+@media (max-width: 520px) {
+  .planets-grid,
+  .discoveries-grid,
+  .related-images-grid,
+  .collection-cards-grid,
+  .stats-grid,
+  .planet-stat-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .collection-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .footer-inner {
+    grid-template-columns: 1fr;
+  }
+  .search-row {
+    flex-wrap: wrap;
+  }
+  .compare-controls {
+    flex-wrap: wrap;
+  }
+  .preference-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
