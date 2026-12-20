@@ -38,6 +38,7 @@ function joinPlanet(
     meanTempC: parseCelsius(facts.temperature.value),
     gravityMs2: facts.gravity,
     moons: facts.moons,
+    moonsNote: facts.moonCountNote,
     facts: facts.facts,
     searchTerm: facts.searchTerm,
   };

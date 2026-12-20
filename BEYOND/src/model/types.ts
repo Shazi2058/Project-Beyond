@@ -42,17 +42,16 @@ export interface NasaImage {
 
 // The picture of the day (Samat's sources/apodSource file).
 export interface ApodData {
+  id?: string;
   title: string; // The title of the picture.
   date?: string; // The date of the picture.
   explanation?: string; // The explanation text.
   imageUrl?: string; // The normal-size picture address.
   hdUrl?: string; // The large picture address.
   credit?: string; // Who made the picture.
-}
-
-// An error that may carry a built-in picture to show instead.
-export interface ApodError extends Error {
-  fallback?: ApodData; // The built-in picture (optional).
+  source?: string;
+  mediaType?: "image" | "video";
+  isFallback?: boolean;
 }
 
 // The answer of one NASA image search.

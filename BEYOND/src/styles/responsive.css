@@ -106,6 +106,9 @@
   .image-viewer-dialog img {
     height: 48vh;
   }
+  .featured-apod-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 480px) {
@@ -154,9 +157,8 @@
     height: 210px;
   }
   .featured-apod-card {
-    min-height: 280px;
-    align-items: start;
-    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
   }
   .discovery-search-form {
     width: 100%;

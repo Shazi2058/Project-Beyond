@@ -44,6 +44,8 @@ export interface DiscoveryItem {
   category?: string;
   hdUrl?: string;
   source?: string;
+  isFallback?: boolean;
+  mediaType?: "image" | "video";
 }
 
 export type SavedItemEntry = CollectionItem;

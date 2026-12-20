@@ -72,13 +72,16 @@ const itemToImage = (item: DiscoveryItem): NasaImage => ({
 });
 
 const apodToItem = (apod: ApodData): DiscoveryItem => ({
-  id: `apod-${apod.date ?? apod.title}`,
+  id: apod.id ?? `apod-${apod.date ?? apod.title}`,
   title: apod.title,
   description: apod.explanation,
   imageUrl: apod.imageUrl,
   hdUrl: apod.hdUrl,
   credit: apod.credit,
   date: apod.date,
+  source: apod.source,
+  mediaType: apod.mediaType,
+  isFallback: apod.isFallback,
   category: "Discovery of the day",
 });
 
@@ -102,6 +105,9 @@ export function App() {
   const savedById = useAppSelector((s) => s.collection.items);
   const toasts = useAppSelector(select.selectToasts);
   const viewer = useAppSelector(select.selectViewer);
+  const viewerSaved = useAppSelector((state) =>
+    viewer ? select.selectIsImageSaved(state, viewer.id) : false,
+  );
   const introSeen = useAppSelector(select.selectIntroSeen);
   const user = useAppSelector(select.selectUser);
   const authMode = useAppSelector(select.selectAuthMode);
@@ -258,7 +264,11 @@ export function App() {
       <Footer />
       <ImageViewer
         item={viewer ? imageToItem(viewer) : null}
+        saved={viewerSaved}
         onClose={() => dispatch(closeViewer())}
+        onToggleSave={(item) =>
+          dispatch(thunks.toggleImage(itemToImage(item)))
+        }
       />
       <Toasts items={toasts} onDismiss={(id) => dispatch(dismissToast(id))} />
     </div>

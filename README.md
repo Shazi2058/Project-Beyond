@@ -37,7 +37,6 @@ This build is the first half of the site.
 - **Grand Tour** – guided camera tour from planet to planet with short descriptions
 - Moon orbit map and Saturn ring close-up on the planet pages (data for them is already in `src/data/moons.ts`)
 - Weight calculator on the planet pages
-- Use the Solar System OpenData API (planet data is currently a local dataset) and the NASA fallback picture for APOD
 - Page and panel transitions with Framer Motion, simplified 3D fallback for weak mobile devices
 - User testing with students (think-aloud sessions from the proposal) and fixes from the results
 - Final polish, accessibility check, tests of the model, final deployment
@@ -51,7 +50,7 @@ npm run dev              # http://localhost:5173
 npm run build            # production build in dist/
 ```
 
-We are using NASA's DEMO_KEY for now, which is rate-limited. For the final version, we will sign up with NASA and follow their process to get our own API key.
+The current NASA image-library search and NASA Science APOD feed do not require a NASA API key.
 
 ## 5. Project file structure
 

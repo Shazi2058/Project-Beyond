@@ -60,6 +60,33 @@ const discoverySlice = createSlice({
   reducers: {
     // ----- picture of the day -----
 
+    // Required integration names.
+    apodLoading(state) {
+      state.apod.status = "loading";
+      state.apod.error = null;
+    },
+
+    apodLoaded(state, action: PayloadAction<ApodData>) {
+      state.apod = { data: action.payload, status: "success", error: null };
+    },
+
+    apodFailed(
+      state,
+      action: PayloadAction<
+        string | { message: string; fallback?: ApodData }
+      >,
+    ) {
+      const payload =
+        typeof action.payload === "string"
+          ? { message: action.payload, fallback: undefined }
+          : action.payload;
+      state.apod = {
+        data: payload.fallback ?? null,
+        status: "error",
+        error: payload.message,
+      };
+    },
+
     // We started asking for the picture of the day.
     apodRequested(state) {
       state.apod.status = "loading"; // Show that we are loading.
@@ -71,16 +98,95 @@ const discoverySlice = createSlice({
       state.apod = { data: action.payload, status: "success", error: null }; // Save the picture and mark success.
     },
 
-    // Asking for the picture of the day failed.
-    apodFailed(
-      state,
-      action: PayloadAction<{ message: string; fallback?: ApodData }>,
-    ) {
-      const { message, fallback } = action.payload; // Get the message and the optional built-in picture.
-      state.apod = { data: fallback || null, status: "error", error: message }; // Save the fallback picture (if any) so the page is not empty, and the error.
+    // ----- image search -----
+
+    searchStarted: {
+      prepare: ({
+        query,
+        filter = "all",
+        page = 1,
+      }: {
+        query: string;
+        filter?: string;
+        page?: number;
+      }) => ({
+        payload: { query, filter, page, requestId: nanoid() },
+      }),
+      reducer(
+        state,
+        action: PayloadAction<{
+          query: string;
+          filter: string;
+          page: number;
+          requestId: string;
+        }>,
+      ) {
+        const { query, filter, page, requestId } = action.payload;
+        state.imageSearch.query = query;
+        state.imageSearch.filter = filter;
+        state.imageSearch.requestId = requestId;
+        state.imageSearch.status = "loading";
+        state.imageSearch.error = null;
+        if (page === 1) {
+          state.imageSearch.results = [];
+          state.imageSearch.total = 0;
+          state.imageSearch.page = 1;
+        }
+      },
     },
 
-    // ----- image search -----
+    searchSucceeded(
+      state,
+      action: PayloadAction<{
+        items: NasaImage[];
+        total: number;
+        page: number;
+        requestId?: string;
+      }>,
+    ) {
+      const { items, total, page, requestId } = action.payload;
+      if (
+        requestId &&
+        requestId !== state.imageSearch.requestId
+      ) {
+        return;
+      }
+
+      const existing = state.imageSearch.results;
+      if (page === 1) {
+        state.imageSearch.results = items;
+      } else {
+        const ids = new Set(existing.map((item) => item.id));
+        state.imageSearch.results = [
+          ...existing,
+          ...items.filter((item) => !ids.has(item.id)),
+        ];
+      }
+      state.imageSearch.total = total;
+      state.imageSearch.page = page;
+      state.imageSearch.status = "success";
+      state.imageSearch.error = null;
+    },
+
+    searchFailed(
+      state,
+      action: PayloadAction<
+        string | { requestId?: string; message: string }
+      >,
+    ) {
+      const payload =
+        typeof action.payload === "string"
+          ? { message: action.payload, requestId: undefined }
+          : action.payload;
+      if (
+        payload.requestId &&
+        payload.requestId !== state.imageSearch.requestId
+      ) {
+        return;
+      }
+      state.imageSearch.status = "error";
+      state.imageSearch.error = payload.message;
+    },
 
     // We started a search.
     searchRequested: {
@@ -138,24 +244,57 @@ const discoverySlice = createSlice({
       const { requestId, items, total, page } = action.payload; // Get the values of the answer.
       const search = state.imageSearch; // Short name for the search part of the state.
       if (requestId !== search.requestId) return; // Ignore the answer if a newer search was started.
-      search.results = page === 1 ? items : [...search.results, ...items]; // Page 1 replaces the list. later pages are added to it.
+      if (page === 1) {
+        search.results = items;
+      } else {
+        const existingIds = new Set(search.results.map((item) => item.id));
+        search.results = [
+          ...search.results,
+          ...items.filter((item) => !existingIds.has(item.id)),
+        ];
+      }
       search.total = total; // Save the total number of results.
       search.page = page; // Save the page we are on.
       search.status = "success"; // Mark success.
     },
 
-    // The search failed.
-    searchFailed(
-      state,
-      action: PayloadAction<{ requestId: string; message: string }>,
-    ) {
-      const { requestId, message } = action.payload; // Get the id of the search and the error message.
-      if (requestId !== state.imageSearch.requestId) return; // Ignore the error if a newer search was started.
-      state.imageSearch.status = "error"; // Mark the error.
-      state.imageSearch.error = message; // Save the message.
+    // ----- images for one planet -----
+
+    planetImagesLoading(state, action: PayloadAction<string>) {
+      state.planetImages[action.payload] = {
+        items: [],
+        status: "loading",
+        error: null,
+      };
     },
 
-    // ----- images for one planet -----
+    planetImagesLoaded(
+      state,
+      action: PayloadAction<{ planetId: string; items: NasaImage[] }>,
+    ) {
+      state.planetImages[action.payload.planetId] = {
+        items: action.payload.items.slice(0, PLANET_IMAGE_LIMIT),
+        status: "success",
+        error: null,
+      };
+    },
+
+    planetImagesFailed(
+      state,
+      action: PayloadAction<
+        { planetId: string; message: string } | string
+      >,
+    ) {
+      if (typeof action.payload === "string") {
+        return;
+      }
+      const { planetId, message } = action.payload;
+      state.planetImages[planetId] = {
+        items: [],
+        status: "error",
+        error: message,
+      };
+    },
 
     // We started asking for the images of a planet.
     planetImagesRequested(state, action: PayloadAction<string>) {
@@ -181,30 +320,23 @@ const discoverySlice = createSlice({
       };
     },
 
-    // Asking for the images of a planet failed.
-    planetImagesFailed(
-      state,
-      action: PayloadAction<{ planetId: string; message: string }>,
-    ) {
-      const { planetId, message } = action.payload; // Get the planet id and the error message.
-      // Save the error for this planet, with no images.
-      state.planetImages[planetId] = {
-        items: [],
-        status: "error",
-        error: message,
-      };
-    },
   },
 });
 
 // Let other files use the action functions.
 export const {
+  apodLoading,
+  apodLoaded,
   apodRequested,
   apodReceived,
   apodFailed,
+  searchStarted,
+  searchSucceeded,
   searchRequested,
   searchReceived,
   searchFailed,
+  planetImagesLoading,
+  planetImagesLoaded,
   planetImagesRequested,
   planetImagesReceived,
   planetImagesFailed,

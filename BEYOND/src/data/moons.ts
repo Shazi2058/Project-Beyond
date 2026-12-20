@@ -9,6 +9,8 @@ export interface Moon {
 
 //Moons
 export const MOONS: Record<string, Moon[]> = {
+  mercury: [],
+  venus: [],
   earth: [
     {
       name: "Moon",

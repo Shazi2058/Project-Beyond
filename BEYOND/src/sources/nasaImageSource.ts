@@ -1,4 +1,4 @@
-import { getJson } from "./http";
+import { getJson, stripHtml } from "./http";
 
 // Types
 export interface NasaImage {
@@ -137,28 +137,26 @@ function safeString(value: unknown, fallback: string = ""): string {
 }
 
 // Find a usable image URL
-function getImageUrl(item: NasaItem): string {
+function getImageUrls(item: NasaItem): { standard: string; hd: string } {
   if (!item.links || !Array.isArray(item.links)) {
-    return "";
+    return { standard: "", hd: "" };
   }
-
-  const imageLink = item.links.find(function cb(link: NasaLink): boolean {
-    if (!link.href || typeof link.href !== "string") {
-      return false;
-    }
-
-    if (!link.href.startsWith("https://") && !link.href.startsWith("http://")) {
-      return false;
-    }
-
-    return link.render === "image";
-  });
-
-  if (!imageLink) {
-    return "";
-  }
-
-  return imageLink.href;
+  const imageLinks = item.links.filter(
+    (link) =>
+      link.render === "image" &&
+      typeof link.href === "string" &&
+      (link.href.startsWith("https://") ||
+        link.href.startsWith("http://")),
+  );
+  const standard =
+    imageLinks.find((link) => /~(thumb|small|medium)\./i.test(link.href))
+      ?.href ??
+    imageLinks[0]?.href ??
+    "";
+  const hd =
+    imageLinks.find((link) => /~(orig|large)\./i.test(link.href))?.href ??
+    standard;
+  return { standard, hd };
 }
 
 // Normalise NASA metadata
@@ -168,7 +166,8 @@ function normalizeImage(item: NasaItem): NasaImage | null {
   }
 
   const metadata = item.data[0];
-  const imageUrl = getImageUrl(item);
+  const imageUrls = getImageUrls(item);
+  const imageUrl = imageUrls.standard;
 
   if (!imageUrl) {
     return null;
@@ -176,9 +175,11 @@ function normalizeImage(item: NasaItem): NasaImage | null {
 
   const title = safeString(metadata.title, "Untitled NASA image");
 
-  const description = safeString(
-    metadata.description,
+  const description = stripHtml(
+    safeString(
+      metadata.description,
     safeString(metadata.description_508, "No description available."),
+    ),
   );
 
   const photographer = safeString(metadata.photographer);
@@ -204,9 +205,9 @@ function normalizeImage(item: NasaItem): NasaImage | null {
     id: safeString(metadata.nasa_id, imageUrl),
     title: title,
     description: description,
-    date: safeString(metadata.date_created),
+    date: safeString(metadata.date_created).slice(0, 10),
     imageUrl: imageUrl,
-    hdUrl: imageUrl,
+    hdUrl: imageUrls.hd,
     credit: credit,
     keywords: keywords,
     source: "NASA Image Library",
@@ -232,12 +233,7 @@ export async function searchImages(
 ): Promise<ImageSearchResult> {
   const emptyResult = createEmptyResult();
 
-  const query = safeString(options.query);
-
-  // Reject empty queries
-  if (!query) {
-    return emptyResult;
-  }
+  let query = safeString(options.query);
 
   // Validate page number
   let page = 1;
@@ -259,10 +255,23 @@ export async function searchImages(
 
   const filterTerm = getFilterTerm(filter);
 
+  // Category filters must work even when the search box is empty.
+  if (!query && filterTerm) {
+    query = filterTerm;
+  }
+
+  if (!query) {
+    return emptyResult;
+  }
+
   // Build final search query
   let finalQuery = query;
 
-  if (filterTerm) {
+  if (
+    filterTerm &&
+    query.toLowerCase() !== filterTerm.toLowerCase() &&
+    !query.toLowerCase().includes(filterTerm.toLowerCase())
+  ) {
     finalQuery = query + " " + filterTerm;
   }
 
@@ -277,7 +286,7 @@ export async function searchImages(
 
   try {
     // Fetch NASA API data
-    const response: NasaResponse = await getJson(url);
+    const response = await getJson<NasaResponse>(url);
 
     if (!response.collection) {
       return emptyResult;
@@ -301,6 +310,15 @@ export async function searchImages(
         return true;
       });
 
+    const uniqueItems: NasaImage[] = [];
+    const seenIds = new Set<string>();
+    for (const item of items) {
+      if (!seenIds.has(item.id)) {
+        seenIds.add(item.id);
+        uniqueItems.push(item);
+      }
+    }
+
     let total = 0;
 
     if (
@@ -311,12 +329,13 @@ export async function searchImages(
     }
 
     return {
-      items: items,
+      items: uniqueItems,
       total: total,
     };
   } catch (error) {
-    console.error("NASA image search failed:", error);
-
-    return emptyResult;
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error("NASA image search failed.");
   }
 }

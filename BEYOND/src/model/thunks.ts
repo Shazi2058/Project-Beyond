@@ -73,7 +73,11 @@ import { setUser, authStarted, authFinished, authFailed } from "./userSlice";
 import * as auth from "../persistence/authSource";
 
 // Load the function that gets the picture of the day (Samat).
-import { fetchApod as rawFetchApod } from "../sources/apodSource";
+import {
+  ApodFetchError,
+  fetchApod as rawFetchApod,
+} from "../sources/apodSource";
+import type { Apod } from "../sources/apodSource";
 
 // Load the function that searches NASA images, under another name to avoid a clash (Samat).
 import {
@@ -88,7 +92,6 @@ import { TOUR_STOPS as RAW_TOUR_STOPS } from "../data/tour";
 import type { AppThunk, RootState } from "./store";
 import type {
   ApodData,
-  ApodError,
   CollectionItem,
   ImageSearchResult,
   NasaImage,
@@ -98,18 +101,18 @@ import type {
 
 const TOUR_STOPS = RAW_TOUR_STOPS as unknown as TourStop[]; // The Grand Tour stops, typed.
 
-// The picture-of-the-day function. Samat's source names the picture address "url"; the model calls it "imageUrl".
-const fetchApod = async (): Promise<ApodData> => {
-  const apod = await rawFetchApod();
-  return {
-    title: apod.title,
-    date: apod.date,
-    explanation: apod.explanation,
-    imageUrl: apod.url,
-    hdUrl: apod.hdUrl,
-    credit: apod.credit,
-  };
-};
+const toApodData = (apod: Apod): ApodData => ({
+  id: apod.id,
+  title: apod.title,
+  date: apod.date,
+  explanation: apod.explanation,
+  imageUrl: apod.url,
+  hdUrl: apod.hdUrl,
+  credit: apod.credit,
+  source: apod.source,
+  mediaType: apod.mediaType,
+  isFallback: apod.isFallback,
+});
 
 // The image-search function, typed: takes the search values, gives back one page of results.
 const fetchImages = rawFetchImages as (params: {
@@ -379,13 +382,17 @@ export const loadApod =
     dispatch(apodRequested()); // Say that loading has started.
     // Try to get the picture.
     try {
-      dispatch(apodReceived(await fetchApod())); // Wait for the picture and store it.
+      dispatch(apodReceived(toApodData(await rawFetchApod()))); // Wait for the picture and store it.
       // If it failed, store the error and the built-in picture (if any).
     } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "NASA APOD request failed.";
+      const fallback =
+        error instanceof ApodFetchError ? toApodData(error.fallback) : undefined;
       dispatch(
         apodFailed({
-          message: (error as ApodError).message,
-          fallback: (error as ApodError).fallback,
+          message,
+          fallback,
         }),
       );
     }
@@ -419,8 +426,19 @@ export const searchImages =
     // The thunk itself.
     (dispatch) => {
       const text = query.trim(); // Remove spaces around the words.
-      if (text) dispatch(searched(text)); // Remember the search word if it is not empty.
-      return dispatch(fetchSearchPage(text, filter, 1)); // Load the first page of results.
+      if (!text && filter === "all") return Promise.resolve(); // Do not clear valid starter results for an empty All search.
+      const categoryTerms: Record<string, string> = {
+        planets: "planet",
+        galaxies: "galaxy",
+        nebulae: "nebula",
+        stars: "star",
+        missions: "mission",
+        spacecraft: "spacecraft",
+      };
+      const searchText = text || categoryTerms[filter] || "";
+      if (!searchText) return Promise.resolve();
+      dispatch(searched(searchText)); // Remember the search word.
+      return dispatch(fetchSearchPage(searchText, filter, 1)); // Load the first page of results.
     };
 
 // "Load more": the next page of the current search.
