@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   thunks.ts —> every user ACTION in the app, written as one readable function.
  
   A thunk is a function that can do several steps in order. Presenters call exactly ONE of
@@ -97,7 +96,7 @@ import type {
   NasaImage,
   Planet,
   TourStop,
-} from "./types";
+} from "../types/types";
 
 const TOUR_STOPS = RAW_TOUR_STOPS as unknown as TourStop[]; // The Grand Tour stops, typed.
 

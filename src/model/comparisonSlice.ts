@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   comparisonSlice —> which two planets are shown on the Compare page. 
 */
 

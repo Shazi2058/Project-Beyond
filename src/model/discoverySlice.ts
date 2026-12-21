@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   discoverySlice —> everything that comes from NASA.
  
   Every request has a status the screen can react to:
@@ -20,7 +19,7 @@ import type {
   ImageSearchState,
   NasaImage,
   PlanetImagesState,
-} from "./types";
+} from "../types/types";
 
 // The shape of this part of the state.
 interface DiscoveryState {

@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   selectors.ts —> the ONLY way presenters read the store. One small function per question
   ("is Saturn saved?", "what do I show on My Universe?"), so presenters stay one-liners and
   the shape of the state can change without touching them.
@@ -26,7 +25,7 @@ import type {
   Planet,
   PlanetImagesState,
   TourStop,
-} from "./types";
+} from "../types/types";
 
 // --- user / auth ---
 

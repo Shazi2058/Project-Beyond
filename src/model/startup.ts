@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   startup.ts —> runs once when the app starts (called from main.jsx).
  
   Listens for sign-in changes. When someone signs in we subscribe to THEIR data in the

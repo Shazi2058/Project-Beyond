@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   planetsSlice —> the planet catalogue, which planet is selected, the 3D view mode and the
   Grand Tour position.
  
@@ -17,7 +16,7 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { PLANETS } from "../data/catalogue";
 
 // Load the type of a planet.
-import type { Planet } from "./types";
+import type { Planet } from "../types/types";
 
 // The shape of this part of the state.
 interface PlanetsState {

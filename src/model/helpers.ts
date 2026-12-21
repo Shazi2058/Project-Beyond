@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   helpers.ts — small plain functions that prepare data for the screen.
   They only READ what they are given: no Redux, no database, easy to test by hand.
  */
@@ -19,7 +18,7 @@ import type {
   Planet,
   ProgressData,
   ProgressView,
-} from "./types";
+} from "../types/types";
 
 // Topics offered while typing in the search box (besides planets and saved items).
 

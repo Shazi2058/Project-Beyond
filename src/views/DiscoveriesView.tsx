@@ -8,7 +8,7 @@ import {
   msUntilStockholmMidnight,
   stockholmDay,
 } from "../data/quiz";
-import type { QuizProgress } from "../model/types";
+import type { QuizProgress } from "../types/types";
 
 export type { RequestStatus };
 

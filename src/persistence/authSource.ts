@@ -19,7 +19,7 @@ import {
 } from "firebase/auth";
 
 import { auth, isFirebaseConfigured } from "./firebase"; // Load the sign-in service and the "is Firebase on?" flag.
-import type { AppUser, AuthMode } from "../model/types"; // Load the types of our own data.
+import type { AppUser, AuthMode } from "../types/types"; // Load the types of our own data.
 
 // The sign-in service as a value that is surely there (we only use it when Firebase is on).
 const firebaseAuth = auth as Auth;

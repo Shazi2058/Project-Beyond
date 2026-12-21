@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   progressSlice —> the user's exploration progress: points, recently visited objects,
   explored planets, comparisons, achievements and recent searches.
  
@@ -11,7 +10,7 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 // Load the types of our own data.
-import type { HistoryEntry, ProgressData } from "./types";
+import type { HistoryEntry, ProgressData } from "../types/types";
 
 // The progress as it lives in the state: the saved data plus the app-only `loaded` flag.
 export interface ProgressState extends ProgressData {

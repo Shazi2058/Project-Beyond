@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import type { AppUser, AuthMode } from "../model/types";
+import type { AppUser, AuthMode } from "../types/types";
 import type { ModelPreferences, ProgressViewData } from "../types/ui";
 
 export interface ProfileViewProps {

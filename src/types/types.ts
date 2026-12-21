@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   types.ts —> the shared TypeScript types of the model. Every other file imports its types
   from here, so the shape of the data is written down in exactly one place.
   Types only. This file contains no code that runs.
@@ -49,7 +48,7 @@ export interface NasaImage {
   url?: string; // Another name for the picture address that is also accepted.
   hdUrl?: string; // The large picture address.
   description?: string; // The description of the image.
-  explanation?: string; // Another name for the description that is also accepted.
+  explanation?: string; // Another name for the description, also accepted.
   credit?: string; // Who made the image.
   date?: string; // The date of the image.
   source?: string; // Where the image comes from.
@@ -97,7 +96,7 @@ export interface CollectionItem {
   credit?: string; // Who made the image (images only).
   date?: string; // The date of the image (images only).
   note: string; // The user's note.
-  savedAt: number; // The time when it was saved  (ms).
+  savedAt: number; // The time when it was saved (ms).
 }
 
 // The signed-in user, as the app sees them.

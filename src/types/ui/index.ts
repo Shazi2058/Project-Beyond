@@ -1,19 +1,10 @@
 /*
-  types/ui — the types the views use. They are the model's own types (model/types.ts), re-exported
-  here so views never import from the model folder directly. Change the data shape in ONE place (model/types.ts).
+  types/ui — the types the views use. They are re-exported from the shared types file,
+  so views do not need to import from the model folder directly. Change the data shape in ONE place (types/types.ts).
 */
-import type {
-  Planet,
-  NasaImage,
-  Preferences,
-  ProgressView,
-} from "../../model/types";
+import type { Planet, NasaImage, Preferences, ProgressView } from "../types";
 
-export type {
-  RequestStatus,
-  CollectionItem,
-  ObjectType,
-} from "../../model/types";
+export type { RequestStatus, CollectionItem, ObjectType } from "../types";
 
 export type ViewMode = "visual" | "scale";
 export type TemperatureUnit = Preferences["temperatureUnit"];

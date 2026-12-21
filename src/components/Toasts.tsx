@@ -1,4 +1,4 @@
-import type { Toast as ToastModel } from "../model/types";
+import type { Toast as ToastModel } from "../types/types";
 
 interface ToastProps {
   toast: ToastModel;

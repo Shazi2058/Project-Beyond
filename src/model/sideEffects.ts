@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   sideEffects.ts —> things that must happen BECAUSE the state changed, kept out of presenters
   and thunks. Built with Redux Toolkit's listener middleware: "when action X happens, run Y".
  

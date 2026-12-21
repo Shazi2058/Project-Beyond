@@ -1,12 +1,11 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   achievements.ts —> the rules of the progress system: achievements, point values, levels.
   Plain data and plain functions. Nothing here changes state; model/thunks.ts asks these
   questions and then dispatches the answers.
 */
 
 // Load the types of our own data.
-import type { Achievement, Level } from "./types";
+import type { Achievement, Level } from "../types/types";
 
 // How many points each kind of action is worth.
 export const POINTS = {

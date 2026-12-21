@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   collectionSlice —> the user's saved items (My Universe).
  
   state.collection = { items: { 'planet-saturn': {...item}, 'img-123': {...item} }, loaded }
@@ -9,7 +8,7 @@
 
 // Load the function that creates a slice and the type of an action with data.
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { CollectionItem } from "./types"; // Load the type of a saved item.
+import type { CollectionItem } from "../types/types"; // Load the type of a saved item.
 
 // The shape of this part of the state.
 interface CollectionState {

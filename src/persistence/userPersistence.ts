@@ -36,7 +36,7 @@ import type {
   Preferences,
   ProgressData,
   UserDataHandlers,
-} from "../model/types";
+} from "../types/types";
 
 // The database as a value that is surely there (we only use it when Firebase is on).
 const database = (): Firestore => db as Firestore;
