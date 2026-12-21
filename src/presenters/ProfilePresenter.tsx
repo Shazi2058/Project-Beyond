@@ -7,7 +7,7 @@ import {
   selectUser,
 } from "../model/selectors";
 import { setPreferences } from "../model/userSlice";
-import { signInWithGoogle } from "../model/thunks";
+import { signOut } from "../model/thunks";
 
 export function ProfilePresenter() {
   const dispatch = useAppDispatch();
@@ -22,7 +22,7 @@ export function ProfilePresenter() {
       preferences={preferences}
       user={user}
       authMode={authMode}
-      onSignIn={() => dispatch(signInWithGoogle())}
+      onSignOut={() => dispatch(signOut())}
       onChangePreferences={(changes) => dispatch(setPreferences(changes))}
     />
   );

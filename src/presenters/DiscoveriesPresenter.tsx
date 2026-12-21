@@ -5,6 +5,9 @@ import {
   selectApod,
   selectCanLoadMore,
   selectImageSearch,
+  selectProgressLoaded,
+  selectQuizProgress,
+  selectUser,
   selectSavedImageIds,
 } from "../model/selectors";
 import {
@@ -15,6 +18,7 @@ import {
   toggleImage,
 } from "../model/thunks";
 import { openViewer } from "../model/uiSlice";
+import { quizAnswered } from "../model/progressSlice";
 import { apodToDiscovery } from "./mappers";
 import type { DiscoveryItem } from "../types/ui";
 
@@ -23,6 +27,9 @@ export function DiscoveriesPresenter() {
   const apod = useAppSelector(selectApod);
   const search = useAppSelector(selectImageSearch);
   const canLoadMore = useAppSelector(selectCanLoadMore);
+  const user = useAppSelector(selectUser);
+  const quizProgress = useAppSelector(selectQuizProgress);
+  const progressLoaded = useAppSelector(selectProgressLoaded);
   const savedImageIds = useAppSelector(selectSavedImageIds);
   const planetImages = useAppSelector((state) => state.discovery.planetImages);
 
@@ -58,6 +65,12 @@ export function DiscoveriesPresenter() {
       items={items}
       savedIds={savedIds}
       canLoadMore={canLoadMore}
+      signedIn={Boolean(user)}
+      quizReady={progressLoaded}
+      quizProgress={quizProgress}
+      onAnswerQuiz={(day, questionId, choice) =>
+        dispatch(quizAnswered({ day, questionId, choice }))
+      }
       onLoadMore={() => dispatch(loadMoreImages())}
       onRetryApod={() => dispatch(loadApod())}
       onSearch={(query, filter) => dispatch(searchImages(query, filter))}

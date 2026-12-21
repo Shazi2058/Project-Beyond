@@ -86,7 +86,8 @@
   }
   .image-viewer-dialog {
     grid-template-columns: 1fr;
-    overflow-y: auto;
+    grid-template-rows: minmax(0, 45%) minmax(0, 1fr);
+    overflow: hidden;
   }
   .bar-row {
     grid-template-columns: 70px 1fr 100px;

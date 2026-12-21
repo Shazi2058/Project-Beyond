@@ -129,6 +129,23 @@ const progressSlice = createSlice({
       },
     },
 
+    // The user answered a daily quiz question. A new day starts a fresh set of answers.
+    quizAnswered(
+      state,
+      action: PayloadAction<{
+        day: string;
+        questionId: string;
+        choice: number;
+      }>,
+    ) {
+      const { day, questionId, choice } = action.payload;
+      if (!state.quiz || state.quiz.day !== day)
+        state.quiz = { day, answers: {} };
+      // One try per question per day: the first answer counts.
+      if (state.quiz.answers[questionId] === undefined)
+        state.quiz.answers[questionId] = choice;
+    },
+
     // Data arrived from the database (null means a new user).
     setProgress(
       _state,
@@ -152,6 +169,7 @@ export const {
   clearSearches,
   pointsAwarded,
   achievementUnlocked,
+  quizAnswered,
   setProgress,
   clearProgress,
 } = progressSlice.actions;

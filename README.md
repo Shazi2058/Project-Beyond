@@ -166,3 +166,14 @@ Open-source tools used: TypeScript (Apache 2.0), React, Redux Toolkit, React Rou
 
 - Exoplanet explorer
 - Shared collections with friends
+
+## Fixing "Missing or insufficient permissions" when saving
+
+This error comes from Firestore, not from the app: the rules published on your Firebase project do not allow signed-in users to write their own data.
+
+1. Open the Firebase console, pick the same project as `VITE_FIREBASE_PROJECT_ID` in `.env`.
+2. Make sure a Firestore Database exists (Build > Firestore Database > Create database).
+3. Go to Rules, paste the contents of `firestore.rules`, and press Publish.
+   Or from this folder: `npx firebase-tools login` then `npx firebase-tools deploy --only firestore:rules --project YOUR_PROJECT_ID`.
+4. Make sure you are signed in (Profile shows your name) and try saving again.
+

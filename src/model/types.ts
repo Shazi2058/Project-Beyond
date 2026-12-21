@@ -135,6 +135,13 @@ export interface ProgressData {
   achievements: Record<string, number>; // The unlocked achievements: id → time of unlocking.
   searches: string[]; // The recent search words, newest first.
   awarded: string[]; // The keys of one-time point awards.
+  quiz?: QuizProgress; // Today's quiz answers (reset every day at midnight, Stockholm time).
+}
+
+// The daily quiz answers of one user.
+export interface QuizProgress {
+  day: string; // The Stockholm calendar day these answers belong to, e.g. "2026-12-21".
+  answers: Record<string, number>; // Question id → index of the chosen answer.
 }
 
 // One achievement rule.

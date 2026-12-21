@@ -33,6 +33,10 @@ import type {
 // The signed-in user, or null.
 export const selectUser = (state: RootState) => state.user.user;
 
+// The saved daily quiz answers and whether the saved progress has arrived.
+export const selectQuizProgress = (state: RootState) => state.progress.quiz;
+export const selectProgressLoaded = (state: RootState) => state.progress.loaded;
+
 // Do we know yet if someone is signed in: 'loading' or 'ready'.
 export const selectAuthStatus = (state: RootState) => state.user.status;
 
@@ -181,7 +185,9 @@ export const selectCanLoadMore = (state: RootState): boolean => {
   // Take the values we need from the search.
   const { results, total, status } = state.discovery.imageSearch;
   // More can be loaded when we are not loading and some results are still missing.
-  return status !== "loading" && results.length < total;
+  if (status === "loading" || results.length === 0) return false;
+  // Some responses carry no total; then keep offering more until a page adds nothing new.
+  return total > 0 ? results.length < total : true;
 };
 
 // --- interface ---

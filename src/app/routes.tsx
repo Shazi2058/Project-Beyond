@@ -8,6 +8,7 @@ import { ComparePresenter } from "../presenters/ComparePresenter";
 import { ProfilePresenter } from "../presenters/ProfilePresenter";
 import { SearchPresenter } from "../presenters/SearchPresenter";
 import { AboutPresenter } from "../presenters/AboutPresenter";
+import { SignInPresenter } from "../presenters/SignInPresenter";
 
 export function AppRoutes() {
   return (
@@ -25,6 +26,7 @@ export function AppRoutes() {
       <Route path="/compare" element={<ComparePresenter />} />
       <Route path="/profile" element={<ProfilePresenter />} />
       <Route path="/search" element={<SearchPresenter />} />
+      <Route path="/signin" element={<SignInPresenter />} />
       <Route path="/about" element={<AboutPresenter />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

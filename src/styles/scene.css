@@ -44,18 +44,17 @@
 }
 
 .scene-label {
-  padding: 4px 9px;
-  border: 1px solid rgba(190, 201, 255, 0.14);
-  border-radius: 999px;
-  background: rgba(7, 11, 24, 0.76);
-  box-shadow: 0 0 18px rgba(112, 112, 255, 0.14);
-  color: #dce9ff;
-  font-family: "Inter", sans-serif;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.045em;
+  padding: 6px 14px;
+  border: 1px solid rgba(120, 160, 255, 0.45);
+  border-radius: 10px;
+  background: rgba(7, 11, 24, 0.88);
+  box-shadow: 0 0 18px rgba(99, 140, 255, 0.12);
+  color: #f2f5fc;
+  font-family: "Inter Variable", "Inter", sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
   white-space: nowrap;
-  text-shadow: 0 1px 8px #050816;
   pointer-events: none;
   animation: scene-label-in 180ms ease-out;
 }

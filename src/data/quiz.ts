@@ -77,9 +77,48 @@ const POOL: QuizQuestion[] = [
   },
 ];
 
-// Three questions per day, rotating through the pool.
-export function dailyQuiz(date = new Date()): QuizQuestion[] {
-  const day = Math.floor(date.getTime() / 86400000);
-  const start = (day % 3) * 3;
+export const QUIZ_TIME_ZONE = "Europe/Stockholm";
+
+const stockholmParts = (date: Date) => {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: QUIZ_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const get = (type: string) =>
+    Number(parts.find((p) => p.type === type)?.value ?? 0);
+  return {
+    year: get("year"),
+    month: get("month"),
+    day: get("day"),
+    hour: get("hour"),
+    minute: get("minute"),
+    second: get("second"),
+  };
+};
+
+// The calendar day in Stockholm, like "2026-12-21". It changes at 00:00 Stockholm time.
+export function stockholmDay(date = new Date()): string {
+  const p = stockholmParts(date);
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${p.year}-${two(p.month)}-${two(p.day)}`;
+}
+
+// Milliseconds until the next 00:00 in Stockholm.
+export function msUntilStockholmMidnight(date = new Date()): number {
+  const p = stockholmParts(date);
+  const passed = ((p.hour * 60 + p.minute) * 60 + p.second) * 1000;
+  return Math.max(1000, 86400000 - passed - date.getMilliseconds());
+}
+
+// Three questions per day, rotating through the pool. The day changes at midnight in Stockholm.
+export function dailyQuiz(day = stockholmDay()): QuizQuestion[] {
+  const dayNumber = Math.floor(Date.parse(`${day}T00:00:00Z`) / 86400000);
+  const start = (dayNumber % 3) * 3;
   return POOL.slice(start, start + 3);
 }

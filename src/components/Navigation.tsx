@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { navigationItems } from "../app/navigation";
 import { LogoMark, SearchIcon } from "./Icons";
 
-export function Navigation() {
+export function Navigation({ initial = "G" }: { initial?: string }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
 
@@ -53,7 +53,7 @@ export function Navigation() {
         to="/profile"
         aria-label="Open profile"
       >
-        E
+        {initial}
       </NavLink>
     </header>
   );

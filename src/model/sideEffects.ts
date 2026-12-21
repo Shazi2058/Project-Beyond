@@ -37,6 +37,7 @@ import {
   clearSearches, // The searches were cleared.
   pointsAwarded, // Points were given.
   achievementUnlocked, // An achievement was unlocked.
+  quizAnswered, // A daily quiz question was answered.
 } from "./progressSlice";
 
 // Load the actions about the user.
@@ -79,7 +80,9 @@ async function attempt(
       pushToast({
         kind: "error",
         title: `Could not ${whatWeTried}`,
-        body: (error as Error).message,
+        body: /permission/i.test((error as Error).message)
+          ? "Firestore refused the write. Publish firestore.rules in the Firebase console (Firestore Database > Rules) for this project."
+          : (error as Error).message,
       }),
     );
   }
@@ -128,6 +131,7 @@ listen({
     clearSearches,
     pointsAwarded,
     achievementUnlocked,
+    quizAnswered,
   ),
   // This runs after each of those actions.
   effect: async (_action, api) => {

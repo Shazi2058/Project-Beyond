@@ -1,9 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import type { DiscoveryItem, RequestStatus } from "../types/ui";
 import { DiscoveryCard } from "../components/DiscoveryCard";
 import { EmptyState, ErrorState, LoadingState } from "../components/States";
-import { dailyQuiz } from "../data/quiz";
+import {
+  dailyQuiz,
+  msUntilStockholmMidnight,
+  stockholmDay,
+} from "../data/quiz";
+import type { QuizProgress } from "../model/types";
 
 export type { RequestStatus };
 
@@ -17,6 +22,10 @@ export interface DiscoveriesViewProps {
   savedIds: Set<string>;
   canLoadMore?: boolean;
   onLoadMore?: () => void;
+  signedIn?: boolean;
+  quizReady?: boolean;
+  quizProgress?: QuizProgress;
+  onAnswerQuiz?: (day: string, questionId: string, choice: number) => void;
   onRetryApod: () => void;
   onSearch: (query: string, filter?: string) => void;
   onOpenItem: (item: DiscoveryItem) => void;
@@ -32,9 +41,62 @@ const TRY_TOPICS = [
   "Saturn rings",
 ];
 
-function Quiz() {
-  const questions = useMemo(() => dailyQuiz(), []);
-  const [picked, setPicked] = useState<Record<string, number>>({});
+// The current Stockholm day; it updates by itself when the clock passes 00:00 in Stockholm.
+function useStockholmDay(): string {
+  const [day, setDay] = useState(() => stockholmDay());
+  useEffect(() => {
+    let timer: number;
+    const check = () => {
+      setDay(stockholmDay());
+      // Wake up at midnight (at most a minute ahead, in case the clock or DST shifts).
+      timer = window.setTimeout(
+        check,
+        Math.min(msUntilStockholmMidnight() + 50, 60000),
+      );
+    };
+    timer = window.setTimeout(
+      check,
+      Math.min(msUntilStockholmMidnight() + 50, 60000),
+    );
+    const onVisible = () => {
+      if (document.visibilityState === "visible") setDay(stockholmDay());
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+  return day;
+}
+
+interface QuizProps {
+  signedIn: boolean;
+  ready: boolean;
+  saved?: QuizProgress;
+  onAnswer?: (day: string, questionId: string, choice: number) => void;
+}
+
+function Quiz({ signedIn, ready, saved, onAnswer }: QuizProps) {
+  const day = useStockholmDay();
+  const questions = useMemo(() => dailyQuiz(day), [day]);
+  // Visitors who are not signed in keep their answers only until the page reloads.
+  const [guest, setGuest] = useState<QuizProgress>({ day, answers: {} });
+  const source = signedIn ? saved : guest;
+  const picked = source && source.day === day ? source.answers : {};
+  const loading = signedIn && !ready;
+  const pick = (questionId: string, index: number) => {
+    if (signedIn) onAnswer?.(day, questionId, index);
+    else
+      setGuest((prev) => ({
+        day,
+        answers: {
+          ...(prev.day === day ? prev.answers : {}),
+          [questionId]: index,
+        },
+      }));
+  };
+  const finished = questions.every((q) => picked[q.id] !== undefined);
   return (
     <section className="quiz-panel" aria-label="Daily cosmic quiz">
       <div className="quiz-head">
@@ -46,6 +108,12 @@ function Quiz() {
           {Object.keys(picked).length}/{questions.length} answered
         </span>
       </div>
+      {!signedIn && (
+        <p className="quiz-note">
+          <Link to="/signin">Sign in</Link> to save your quiz progress so it is
+          still here when you come back.
+        </p>
+      )}
       {questions.map((q) => {
         const choice = picked[q.id];
         const answered = choice !== undefined;
@@ -57,11 +125,9 @@ function Quiz() {
                 <button
                   key={answer}
                   type="button"
-                  disabled={answered}
+                  disabled={answered || loading}
                   className={`quiz-answer ${answered && index === q.correct ? "is-correct" : ""} ${answered && index === choice && index !== q.correct ? "is-wrong" : ""}`}
-                  onClick={() =>
-                    setPicked((prev) => ({ ...prev, [q.id]: index }))
-                  }
+                  onClick={() => pick(q.id, index)}
                 >
                   {answer}
                 </button>
@@ -76,6 +142,12 @@ function Quiz() {
           </div>
         );
       })}
+      {finished && (
+        <p className="quiz-note">
+          Quiz complete! New questions arrive at midnight (00:00, Stockholm
+          time).
+        </p>
+      )}
     </section>
   );
 }
@@ -90,6 +162,10 @@ export function DiscoveriesView({
   savedIds,
   canLoadMore = false,
   onLoadMore,
+  signedIn = false,
+  quizReady = true,
+  quizProgress,
+  onAnswerQuiz,
   onRetryApod,
   onSearch,
   onOpenItem,
@@ -194,7 +270,12 @@ export function DiscoveriesView({
         )}
       </section>
 
-      <Quiz />
+      <Quiz
+        signedIn={signedIn}
+        ready={quizReady}
+        saved={quizProgress}
+        onAnswer={onAnswerQuiz}
+      />
 
       <div>
         <form className="search-row" onSubmit={handleSubmit}>
@@ -269,19 +350,22 @@ export function DiscoveriesView({
               onToggleSave={onToggleSave}
             />
           ))}
-          {canLoadMore && onLoadMore && searchStatus !== "loading" && (
-            <button
-              type="button"
-              className="btn btn-secondary load-more"
-              onClick={onLoadMore}
-            >
-              Load more
-            </button>
-          )}
         </div>
       ) : searchStatus !== "loading" ? (
         <EmptyState message="No discovery images match your filter yet." />
       ) : null}
+
+      {items.length > 0 && canLoadMore && onLoadMore && (
+        <div className="load-more-row">
+          <button
+            type="button"
+            className="btn btn-secondary load-more"
+            onClick={onLoadMore}
+          >
+            Load more
+          </button>
+        </div>
+      )}
 
       <p className="credit-line">
         Images courtesy of NASA and the credited creators.

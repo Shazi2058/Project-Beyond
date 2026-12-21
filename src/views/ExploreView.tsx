@@ -83,7 +83,7 @@ export function ExploreView({
       aria-label="Solar System Exploration"
     >
       <div className="explore-canvas-wrap">
-        <div className="explore-controls-bar">
+        <div className="explore-controls-bar" hidden={showIntro}>
           <div className="mode-group">
             <div
               className="segmented-control"
@@ -151,18 +151,30 @@ export function ExploreView({
             </div>
 
             {apod && onOpenDiscovery && (
-              <div className="intro-apod-box">
+              <button
+                type="button"
+                className="intro-apod-box"
+                onClick={() => onOpenDiscovery(apod)}
+              >
                 <span className="apod-kicker">DISCOVERY OF THE DAY</span>
-                <strong>{apod.title}</strong>
-                {apod.credit && <small>{apod.credit}</small>}
-                <button
-                  type="button"
-                  className="btn btn-link"
-                  onClick={() => onOpenDiscovery(apod)}
-                >
-                  View image
-                </button>
-              </div>
+                <span className="apod-row">
+                  <span className="apod-thumb" aria-hidden="true">
+                    {apod.imageUrl && (
+                      <img
+                        src={apod.imageUrl}
+                        alt=""
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
+                      />
+                    )}
+                  </span>
+                  <span className="apod-text">
+                    <strong>{apod.title}</strong>
+                    {apod.credit && <small>{apod.credit}</small>}
+                  </span>
+                </span>
+              </button>
             )}
           </div>
         )}
@@ -222,8 +234,8 @@ export function ExploreView({
 
         {showIntro && (
           <p className="intro-copyright">
-            NASA imagery is generally not subject to copyright.{" "}
-            <Link to="/about">See credits.</Link>
+            © 2026 BEYOND · Imagery &amp; data courtesy of NASA ·{" "}
+            <Link to="/about">Credits</Link>
           </p>
         )}
 

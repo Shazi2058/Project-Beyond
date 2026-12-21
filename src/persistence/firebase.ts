@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   firebase.ts —> starts Firebase once and exports the auth and database handles.
   Only the files in persistence/ may import this file.
  */

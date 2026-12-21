@@ -14,7 +14,7 @@ function read(value: string | undefined): string | undefined {
 }
 
 export const config = {
-  // Your NASA API key (https://api.nasa.gov). Without it the app uses NASA's key-free public feeds.
+  // Your NASA API key (https://api.nasa.gov). Without it the app uses NASA's key free public feeds.
   nasaApiKey: read(env.VITE_NASA_API_KEY),
 };
 

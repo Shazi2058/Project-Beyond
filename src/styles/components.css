@@ -523,17 +523,20 @@ select option {
 .image-viewer-dialog {
   position: relative;
   width: min(1100px, 94vw);
-  max-height: 88vh;
+  height: min(88vh, 760px);
   display: grid;
   grid-template-columns: 1.7fr 0.8fr;
+  grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 18px;
   background: #0b1226;
 }
-.image-viewer-dialog img {
+.image-viewer-dialog img,
+.image-viewer-dialog .placeholder-visual {
   width: 100%;
-  height: 72vh;
+  height: 100%;
+  min-height: 0;
   object-fit: contain;
   background: #03060f;
 }
@@ -545,8 +548,10 @@ select option {
   background: rgba(7, 11, 24, 0.8);
 }
 .image-viewer-meta {
+  min-height: 0;
   padding: 28px;
   overflow-y: auto;
+  overflow-wrap: anywhere;
   border-left: 1px solid var(--line);
 }
 .toast-region {
@@ -625,4 +630,15 @@ select option {
 }
 .sun-panel .panel-stat-grid {
   margin-bottom: 16px;
+}
+
+.quiz-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.quiz-note a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

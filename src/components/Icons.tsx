@@ -39,27 +39,32 @@ export function CloseIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-// The BEYOND mark: a small planet with a ring.
+// The BEYOND mark: a glowing blue planet with a purple ring.
 export function LogoMark(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
+    <svg viewBox="0 0 48 48" aria-hidden="true" {...props}>
       <defs>
-        <linearGradient id="beyond-mark" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#63b8ff" />
-          <stop offset="1" stopColor="#9b83ff" />
-        </linearGradient>
+        <radialGradient id="beyond-glow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0.45" stopColor="#63b8ff" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#63b8ff" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="beyond-sphere" cx="0.35" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#a9d6ff" />
+          <stop offset="0.55" stopColor="#5aa7ef" />
+          <stop offset="1" stopColor="#3f7fd0" />
+        </radialGradient>
       </defs>
-      <circle cx="12" cy="12" r="6" fill="url(#beyond-mark)" />
+      <circle cx="24" cy="24" r="23" fill="url(#beyond-glow)" />
+      <circle cx="24" cy="24" r="12" fill="url(#beyond-sphere)" />
       <ellipse
-        cx="12"
-        cy="12"
-        rx="11"
-        ry="3.6"
-        transform="rotate(-20 12 12)"
+        cx="24"
+        cy="26"
+        rx="22"
+        ry="5.5"
+        transform="rotate(-14 24 26)"
         fill="none"
-        stroke="#f2f5fc"
-        strokeWidth="1.3"
-        opacity="0.9"
+        stroke="#a581f5"
+        strokeWidth="2.6"
       />
     </svg>
   );

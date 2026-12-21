@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   authSource.js —> everything about WHO the user is. register, sign in, sign out and a
   listener that tells the app when the signed-in user changes.
  

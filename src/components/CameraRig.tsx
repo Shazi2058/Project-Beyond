@@ -16,11 +16,11 @@ type CameraRigProps = {
 };
 
 const OVERVIEW_POSITION = new Vector3(0, 25, 25);
-const INTRO_POSITION = new Vector3(-6.5, 11.5, 25);
+const INTRO_POSITION = new Vector3(-7, 9, 17);
 const PORTRAIT_OVERVIEW_POSITION = new Vector3(0, 60, 60);
 const PORTRAIT_INTRO_POSITION = new Vector3(-4.5, 60, 60);
 const OVERVIEW_TARGET = new Vector3(0, 0, 0);
-const INTRO_TARGET = new Vector3(-3, 0, 0);
+const INTRO_TARGET = new Vector3(-6.5, 0, 0);
 const PORTRAIT_INTRO_TARGET = new Vector3(-1.5, 0, 0);
 const FOCUS_DIRECTION = new Vector3(0.28, 0.24, 1).normalize();
 

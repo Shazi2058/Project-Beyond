@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import type { AppUser, AuthMode } from "../model/types";
 import type { ModelPreferences, ProgressViewData } from "../types/ui";
 
@@ -6,7 +7,7 @@ export interface ProfileViewProps {
   preferences?: ModelPreferences | null;
   user?: AppUser | null;
   authMode?: AuthMode;
-  onSignIn?: () => void;
+  onSignOut?: () => void;
   onChangePreferences: (changes: Partial<ModelPreferences>) => void;
 }
 
@@ -52,7 +53,7 @@ export function ProfileView({
   preferences,
   user,
   authMode = "local",
-  onSignIn,
+  onSignOut,
   onChangePreferences,
 }: ProfileViewProps) {
   const achievements = progress?.achievements ?? [];
@@ -87,13 +88,27 @@ export function ProfileView({
               ? "Local mode — your progress is saved on this device only."
               : "You're exploring as a guest. Sign in to keep your progress and saved discoveries across devices."}
           </p>
-          {authMode === "firebase" && onSignIn && (
+          {authMode === "firebase" && (
+            <Link to="/signin" className="btn btn-primary">
+              Sign in
+            </Link>
+          )}
+        </div>
+      )}
+
+      {signedIn && (
+        <div className="info-banner">
+          <p>
+            Signed in as {user?.email ?? name}. Your progress is saved to your
+            account.
+          </p>
+          {onSignOut && (
             <button
               type="button"
               className="btn btn-secondary"
-              onClick={onSignIn}
+              onClick={onSignOut}
             >
-              Sign in with Google
+              Sign out
             </button>
           )}
         </div>

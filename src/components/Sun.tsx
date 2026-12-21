@@ -71,13 +71,13 @@ export default function Sun({
       <pointLight color="#ffd27f" intensity={40} />
       <mesh
         raycast={() => null}
-        scale={focusDimmed ? 1.12 : selected ? 1.22 : 1.18}
+        scale={focusDimmed ? 1.12 : selected ? 1.3 : 1.26}
       >
         <sphereGeometry args={[1, 32, 32]} />
         <meshBasicMaterial
           color="#ff9b35"
           transparent
-          opacity={selected ? 0.12 : focusDimmed ? 0.03 : 0.07}
+          opacity={selected ? 0.16 : focusDimmed ? 0.03 : 0.11}
           side={BackSide}
           depthWrite={false}
           toneMapped={false}

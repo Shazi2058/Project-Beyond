@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   userPersistence.ts — saves and loads ONE user's data. Nothing else in the app knows how.
  
   Firestore layout (every document lives under the user's own id, see firestore.rules):
