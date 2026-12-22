@@ -1,28 +1,30 @@
-// src/presenters/ProfilePresenter.tsx
-import React from "react";
 import { ProfileView } from "../views/ProfileView";
-import { ModelPreferences, ProgressViewData } from "../types/ui";
-import type { AccountPanelProps } from "../components/AccountPanel";
+import { useAppDispatch, useAppSelector } from "../model/hooks";
+import {
+  selectAuthMode,
+  selectPreferences,
+  selectProgressView,
+  selectUser,
+} from "../model/selectors";
+import { setPreferences } from "../model/userSlice";
+import { changeAccountName, signOut } from "../model/thunks";
 
-export interface ProfilePresenterProps {
-  progress: ProgressViewData;
-  preferences: ModelPreferences;
-  onChangePreferences: (changes: Partial<ModelPreferences>) => void;
-  account?: AccountPanelProps;
-}
+export function ProfilePresenter() {
+  const dispatch = useAppDispatch();
+  const progress = useAppSelector(selectProgressView);
+  const preferences = useAppSelector(selectPreferences);
+  const user = useAppSelector(selectUser);
+  const authMode = useAppSelector(selectAuthMode);
 
-export function ProfilePresenter({
-  progress,
-  preferences,
-  onChangePreferences,
-  account,
-}: ProfilePresenterProps) {
   return (
     <ProfileView
       progress={progress}
       preferences={preferences}
-      onChangePreferences={onChangePreferences}
-      account={account}
+      user={user}
+      authMode={authMode}
+      onUpdateName={(name) => dispatch(changeAccountName(name))}
+      onSignOut={() => dispatch(signOut())}
+      onChangePreferences={(changes) => dispatch(setPreferences(changes))}
     />
   );
 }

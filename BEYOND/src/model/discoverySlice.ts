@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   discoverySlice —> everything that comes from NASA.
  
   Every request has a status the screen can react to:
@@ -20,7 +19,7 @@ import type {
   ImageSearchState,
   NasaImage,
   PlanetImagesState,
-} from "./types";
+} from "../types/modeltypes";
 
 // The shape of this part of the state.
 interface DiscoveryState {
@@ -72,9 +71,7 @@ const discoverySlice = createSlice({
 
     apodFailed(
       state,
-      action: PayloadAction<
-        string | { message: string; fallback?: ApodData }
-      >,
+      action: PayloadAction<string | { message: string; fallback?: ApodData }>,
     ) {
       const payload =
         typeof action.payload === "string"
@@ -145,10 +142,7 @@ const discoverySlice = createSlice({
       }>,
     ) {
       const { items, total, page, requestId } = action.payload;
-      if (
-        requestId &&
-        requestId !== state.imageSearch.requestId
-      ) {
+      if (requestId && requestId !== state.imageSearch.requestId) {
         return;
       }
 
@@ -170,9 +164,7 @@ const discoverySlice = createSlice({
 
     searchFailed(
       state,
-      action: PayloadAction<
-        string | { requestId?: string; message: string }
-      >,
+      action: PayloadAction<string | { requestId?: string; message: string }>,
     ) {
       const payload =
         typeof action.payload === "string"
@@ -281,9 +273,7 @@ const discoverySlice = createSlice({
 
     planetImagesFailed(
       state,
-      action: PayloadAction<
-        { planetId: string; message: string } | string
-      >,
+      action: PayloadAction<{ planetId: string; message: string } | string>,
     ) {
       if (typeof action.payload === "string") {
         return;
@@ -319,7 +309,6 @@ const discoverySlice = createSlice({
         error: null, // No error.
       };
     },
-
   },
 });
 

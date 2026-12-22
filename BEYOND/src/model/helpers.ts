@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   helpers.ts — small plain functions that prepare data for the screen.
   They only READ what they are given: no Redux, no database, easy to test by hand.
  */
@@ -19,7 +18,7 @@ import type {
   Planet,
   ProgressData,
   ProgressView,
-} from "./types";
+} from "../types/modeltypes";
 
 // Topics offered while typing in the search box (besides planets and saved items).
 
@@ -109,7 +108,7 @@ export function searchLocal(
   // Return the matches.
   return {
     // Planets whose name, type, description or facts contain the word.
-    planets: (PLANETS as unknown as Planet[]).filter((planet) =>
+    planets: (PLANETS as Planet[]).filter((planet) =>
       // Join all searchable text of the planet and look for the word.
       contains(
         [
@@ -164,7 +163,7 @@ export function makeSuggestions(
   // Collect all possible suggestions in one list.
   const all: Suggestion[] = [
     // Planets whose name matches.
-    ...(PLANETS as unknown as Planet[])
+    ...(PLANETS as Planet[])
       .filter((p) => matches(p.name))
       .map((p) => ({
         kind: "planet" as const, // The kind of suggestion.

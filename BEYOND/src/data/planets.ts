@@ -327,8 +327,7 @@ export const PLANETS: Planet[] = [
     rotationHours: -17.2,
 
     moons: 29,
-    moonCountNote:
-      "29 officially recognized moons as of August 2026 (NASA).",
+    moonCountNote: "29 officially recognized moons as of August 2026 (NASA).",
     ring: true,
 
     temperature: {
@@ -371,8 +370,7 @@ export const PLANETS: Planet[] = [
     rotationHours: 16.1,
 
     moons: 16,
-    moonCountNote:
-      "16 officially recognized moons (NASA, checked 2026-12-20).",
+    moonCountNote: "16 officially recognized moons (NASA, checked 2026-12-20).",
     ring: true,
 
     temperature: {

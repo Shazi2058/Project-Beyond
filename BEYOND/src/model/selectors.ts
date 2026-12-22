@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   selectors.ts —> the ONLY way presenters read the store. One small function per question
   ("is Saturn saved?", "what do I show on My Universe?"), so presenters stay one-liners and
   the shape of the state can change without touching them.
@@ -17,6 +16,7 @@ import { itemsAsList, savedImageIds, buildProgressView } from "./helpers";
 import { planetItemId, imageItemId } from "./items";
 
 // Load the types of the store and of our own data.
+import { TOUR_STOPS } from "../data/tour";
 import type { RootState } from "./store";
 import type {
   ApodState,
@@ -24,12 +24,17 @@ import type {
   ImageSearchState,
   Planet,
   PlanetImagesState,
-} from "./types";
+  TourStop,
+} from "../types/modeltypes";
 
 // --- user / auth ---
 
 // The signed-in user, or null.
 export const selectUser = (state: RootState) => state.user.user;
+
+// The saved daily quiz answers and whether the saved progress has arrived.
+export const selectQuizProgress = (state: RootState) => state.progress.quiz;
+export const selectProgressLoaded = (state: RootState) => state.progress.loaded;
 
 // Do we know yet if someone is signed in: 'loading' or 'ready'.
 export const selectAuthStatus = (state: RootState) => state.user.status;
@@ -63,6 +68,10 @@ export const selectViewMode = (state: RootState) => state.planets.viewMode;
 
 // The Grand Tour state.
 export const selectTour = (state: RootState) => state.planets.tour;
+
+// The Grand Tour stops (static data).
+export const selectTourStops = (): TourStop[] =>
+  TOUR_STOPS as unknown as TourStop[];
 
 // The selected planet object, or null.
 export const selectSelectedPlanet = (state: RootState): Planet | null =>
@@ -175,7 +184,9 @@ export const selectCanLoadMore = (state: RootState): boolean => {
   // Take the values we need from the search.
   const { results, total, status } = state.discovery.imageSearch;
   // More can be loaded when we are not loading and some results are still missing.
-  return status !== "loading" && results.length < total;
+  if (status === "loading" || results.length === 0) return false;
+  // Some responses carry no total; then keep offering more until a page adds nothing new.
+  return total > 0 ? results.length < total : true;
 };
 
 // --- interface ---

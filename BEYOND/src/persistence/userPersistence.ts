@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   userPersistence.ts — saves and loads ONE user's data. Nothing else in the app knows how.
  
   Firestore layout (every document lives under the user's own id, see firestore.rules):
@@ -37,7 +36,7 @@ import type {
   Preferences,
   ProgressData,
   UserDataHandlers,
-} from "../model/types";
+} from "../types/modeltypes";
 
 // The database as a value that is surely there (we only use it when Firebase is on).
 const database = (): Firestore => db as Firestore;

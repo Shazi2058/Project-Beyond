@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026 
   store.ts —> creates the single Redux store (the "Application State").
 
   Each key is one slice of state; open the slice file to see its data and the small

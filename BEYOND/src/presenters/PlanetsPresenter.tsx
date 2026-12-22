@@ -1,35 +1,33 @@
-// src/presenters/PlanetsPresenter.tsx
-import React from "react";
+import { useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { PlanetsView } from "../views/PlanetsView";
-import { AppUiState, PresenterActions } from "../types/ui";
+import { useAppDispatch, useAppSelector } from "../model/hooks";
+import { selectCatalogue, selectCollectionList } from "../model/selectors";
+import { togglePlanet } from "../model/thunks";
 
-export interface PlanetsPresenterProps {
-  state: AppUiState;
-  actions: PresenterActions;
-  onNavigate: (path: string) => void;
-}
+export function PlanetsPresenter() {
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const planets = useAppSelector(selectCatalogue);
+  const collection = useAppSelector(selectCollectionList);
 
-export function PlanetsPresenter({
-  state,
-  actions,
-  onNavigate,
-}: PlanetsPresenterProps) {
-  const savedPlanetIds = new Set<string>();
-  Object.values(state.savedItems).forEach((entry) => {
-    if (entry.objectType === "planet") {
-      savedPlanetIds.add(entry.objectId);
-    }
-  });
+  const savedPlanetIds = useMemo(
+    () =>
+      new Set(
+        collection
+          .filter((entry) => entry.objectType === "planet")
+          .map((entry) => entry.objectId),
+      ),
+    [collection],
+  );
 
   return (
     <PlanetsView
-      planets={state.planets}
+      planets={planets}
       savedPlanetIds={savedPlanetIds}
-      onOpenPlanet={(planetId) => onNavigate(`/planets/${planetId}`)}
-      onToggleSave={actions.togglePlanet}
-      onComparePlanets={
-        state.features.compare ? () => onNavigate("/compare") : undefined
-      }
+      onOpenPlanet={(planetId) => navigate(`/planets/${planetId}`)}
+      onToggleSave={(planet) => dispatch(togglePlanet(planet))}
+      onComparePlanets={() => navigate("/compare")}
     />
   );
 }

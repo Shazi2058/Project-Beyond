@@ -1,8 +1,12 @@
-// src/views/PlanetsView.tsx
-import React from "react";
-import { PlanetItem } from "../types/ui";
+import type { PlanetItem } from "../types/ui";
 import { EmptyState, LoadingState } from "../components/States";
 import { SaveButton } from "../components/SaveButton";
+import { PlanetThumb } from "../components/PlanetThumb";
+import {
+  formatDiameter,
+  formatDistance,
+  formatOrbit,
+} from "../components/planetFormat";
 
 export interface PlanetsViewProps {
   planets: PlanetItem[];
@@ -10,7 +14,7 @@ export interface PlanetsViewProps {
   loading?: boolean;
   onOpenPlanet: (planetId: string) => void;
   onToggleSave: (planet: PlanetItem) => void;
-  onComparePlanets?: () => void;
+  onComparePlanets: () => void;
 }
 
 export function PlanetsView({
@@ -21,29 +25,27 @@ export function PlanetsView({
   onToggleSave,
   onComparePlanets,
 }: PlanetsViewProps) {
-  if (loading) return <LoadingState label="Loading planets..." />;
+  if (loading) return <LoadingState label="Loading planets..." count={8} />;
   if (!planets.length) return <EmptyState message="No planets available." />;
 
   return (
     <section className="page planets-view" aria-label="Planets">
       <div className="section-banner">
         <div>
-          <p className="eyebrow">CELESTIAL OBJECTS</p>
+          <p className="eyebrow">THE SOLAR SYSTEM</p>
           <h1>Planets</h1>
           <p className="lead">
             The eight planets of our solar system. Pick one to dive in, or put
             two side by side.
           </p>
         </div>
-        {onComparePlanets && (
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={onComparePlanets}
-          >
-            Compare planets
-          </button>
-        )}
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={onComparePlanets}
+        >
+          Compare planets
+        </button>
       </div>
 
       <div className="planets-grid">
@@ -60,29 +62,25 @@ export function PlanetsView({
                   {planet.imageUrl ? (
                     <img src={planet.imageUrl} alt={planet.name} />
                   ) : (
-                    <div className="placeholder-visual">
-                      <span>{planet.name}</span>
-                    </div>
+                    <PlanetThumb
+                      id={planet.id}
+                      color={planet.color}
+                      size={150}
+                      hasRings={planet.hasRings}
+                    />
                   )}
                 </div>
-                <div className="planet-card-title-row">
-                  <h2>{planet.name}</h2>
-                  {isSaved && <span className="saved-pill">Saved</span>}
+                <div className="planet-card-body">
+                  <div className="planet-card-title-row">
+                    <h2>{planet.name}</h2>
+                    {isSaved && <span className="saved-pill">Saved</span>}
+                  </div>
+                  <p className="planet-card-type">{planet.type}</p>
+                  <p className="planet-card-meta">
+                    {formatDiameter(planet)} · {formatDistance(planet)} ·{" "}
+                    {formatOrbit(planet)}
+                  </p>
                 </div>
-                <p className="planet-card-type">{planet.type}</p>
-                <p className="planet-card-meta">
-                  {typeof planet.diameterKm === "number"
-                    ? `${planet.diameterKm.toLocaleString()} km`
-                    : "—"}{" "}
-                  ·{" "}
-                  {typeof planet.distanceAU === "number"
-                    ? `${planet.distanceAU} AU`
-                    : "—"}{" "}
-                  ·{" "}
-                  {typeof planet.orbitalPeriodDays === "number"
-                    ? `${planet.orbitalPeriodDays} Earth days`
-                    : "—"}
-                </p>
               </button>
               <div className="planet-card-footer">
                 <SaveButton

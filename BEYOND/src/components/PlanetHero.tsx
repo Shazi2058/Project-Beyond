@@ -1,21 +1,26 @@
 import { Canvas } from "@react-three/fiber";
-import { Stars } from "@react-three/drei";
-import type { Planet } from "../data/scenePlanets";
+import { OrbitControls, Stars } from "@react-three/drei";
 import PlanetMesh from "./PlanetMesh";
+import type { PlanetData } from "./planetTypes";
 
 type PlanetHeroProps = {
-  planet: Planet;
+  planet: PlanetData;
   reducedMotion: boolean;
+  height?: string;
 };
 
-export default function PlanetHero({ planet, reducedMotion }: PlanetHeroProps) {
+export default function PlanetHero({
+  planet,
+  reducedMotion,
+  height = "clamp(280px, 42vw, 460px)",
+}: PlanetHeroProps) {
   const heroRadius = 1.4;
   const rotationSpeed = reducedMotion ? 0 : 0.12;
 
   return (
     <Canvas
       camera={{ position: [0, 0, 5], fov: 45 }}
-      style={{ height: "400px" }}
+      style={{ width: "100%", height }}
     >
       <color attach="background" args={["#050816"]} />
       <Stars
@@ -32,10 +37,16 @@ export default function PlanetHero({ planet, reducedMotion }: PlanetHeroProps) {
         radius={heroRadius}
         color={planet.color}
         planetId={planet.id}
-        planet={{ id: planet.id, colors: [planet.color] }}
         hasRings={planet.hasRings}
         rotationSpeed={rotationSpeed}
         reducedMotion={reducedMotion}
+      />
+      <OrbitControls
+        enablePan={false}
+        enableZoom={false}
+        enableDamping={!reducedMotion}
+        minPolarAngle={Math.PI * 0.18}
+        maxPolarAngle={Math.PI * 0.82}
       />
     </Canvas>
   );

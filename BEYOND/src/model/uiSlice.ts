@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   uiSlice —> small app-wide interface state. Pop-up messages (toasts), the full-screen image
   viewer and whether the intro has been seen.
  
@@ -8,7 +7,7 @@
  */
 
 import { createSlice, nanoid, type PayloadAction } from "@reduxjs/toolkit"; // Load the function that creates a slice and the function that makes unique ids.
-import type { NasaImage, Toast, ToastInput } from "./types"; // Load the types of our own data.
+import type { NasaImage, Toast, ToastInput } from "../types/modeltypes"; // Load the types of our own data.
 
 // The shape of this part of the state.
 interface UiState {

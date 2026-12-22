@@ -1,7 +1,10 @@
-import React, { useEffect, useState } from "react";
-import { DiscoveryItem, RequestStatus } from "../types/ui";
+import React, { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
+import type { DiscoveryItem, RequestStatus } from "../types/ui";
 import { DiscoveryCard } from "../components/DiscoveryCard";
 import { EmptyState, ErrorState, LoadingState } from "../components/States";
+
+export type { RequestStatus };
 
 export interface DiscoveriesViewProps {
   apodStatus: RequestStatus;
@@ -11,13 +14,23 @@ export interface DiscoveriesViewProps {
   searchError: string | null;
   items: DiscoveryItem[];
   savedIds: Set<string>;
+  canLoadMore?: boolean;
+  onLoadMore?: () => void;
+  quiz?: ReactNode; // The daily quiz, built by its own presenter and placed here.
   onRetryApod: () => void;
   onSearch: (query: string, filter?: string) => void;
   onOpenItem: (item: DiscoveryItem) => void;
   onToggleSave: (item: DiscoveryItem) => void;
-  canLoadMore?: boolean;
-  onLoadMore?: () => void;
 }
+
+const FILTERS = ["all", "planets", "galaxies", "nebulae", "stars", "missions"];
+const TRY_TOPICS = [
+  "Hubble deep field",
+  "Orion nebula",
+  "Mars rover",
+  "Black hole",
+  "Saturn rings",
+];
 
 export function DiscoveriesView({
   apodStatus,
@@ -27,160 +40,172 @@ export function DiscoveriesView({
   searchError,
   items,
   savedIds,
+  canLoadMore = false,
+  onLoadMore,
+  quiz,
   onRetryApod,
   onSearch,
   onOpenItem,
   onToggleSave,
-  canLoadMore = false,
-  onLoadMore,
 }: DiscoveriesViewProps) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
-  const [apodImageFailed, setApodImageFailed] = useState(false);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const { hash } = useLocation();
 
   useEffect(() => {
-    setApodImageFailed(false);
-  }, [apod?.id, apod?.imageUrl]);
+    if (hash === "#search") searchInput.current?.focus();
+  }, [hash]);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     onSearch(query, filter);
   };
-
-  const handleFilterClick = (nextFilter: string) => {
-    setFilter(nextFilter);
-    if (query.trim() || nextFilter !== "all") {
-      onSearch(query, nextFilter);
-    }
+  const handleFilterClick = (next: string) => {
+    setFilter(next);
+    onSearch(query, next);
   };
+  const runTopic = (topic: string) => {
+    setQuery(topic);
+    onSearch(topic, filter);
+  };
+  const surprise = () => {
+    const topic = TRY_TOPICS[Math.floor(Math.random() * TRY_TOPICS.length)];
+    runTopic(topic);
+  };
+
+  const apodImage = apod?.hdUrl ?? apod?.imageUrl ?? apod?.url;
 
   return (
     <section className="page discoveries-view" aria-label="Discoveries">
-      <div className="section-banner">
-        <div>
-          <p className="eyebrow">NASA ARCHIVE &amp; APOD</p>
-          <h1>Discoveries</h1>
-          <p className="lead">
-            Browse NASA imagery, astronomy highlights, and deep-space views.
-          </p>
-        </div>
-        <form className="discovery-search-form" onSubmit={handleSubmit}>
-          <label htmlFor="discovery-query" className="sr-only">
-            Search discoveries
-          </label>
-          <input
-            id="discovery-query"
-            type="search"
-            value={query}
-            placeholder="Search NASA images..."
-            onChange={(event) => setQuery(event.target.value)}
+      <div>
+        <p className="eyebrow">NASA ARCHIVE &amp; PICTURE OF THE DAY</p>
+        <h1>Discoveries</h1>
+        <p className="lead">
+          Browse NASA imagery, astronomy highlights, and deep-space views.
+        </p>
+      </div>
+
+      <section aria-label="Picture of the day">
+        {apodStatus === "loading" && !apod && (
+          <LoadingState
+            label="Loading the picture of the day..."
+            variant="hero"
           />
-          <button type="submit" className="btn btn-primary">
-            Search
-          </button>
-        </form>
-      </div>
-
-      <div className="filter-bar" role="group" aria-label="Category filters">
-        {["all", "planets", "galaxies", "nebulae", "stars", "missions"].map(
-          (tag) => (
-            <button
-              key={tag}
-              type="button"
-              className={`filter-chip ${filter === tag ? "is-active" : ""}`}
-              onClick={() => handleFilterClick(tag)}
-            >
-              {tag[0].toUpperCase() + tag.slice(1)}
-            </button>
-          ),
         )}
-      </div>
-
-      <section
-        className="featured-apod-panel"
-        aria-label="Discovery of the day"
-      >
-        {apodStatus === "loading" && (
-          <LoadingState label="Loading Discovery of the Day..." />
-        )}
-        {apodStatus === "error" && (
+        {apodStatus === "error" && !apod && (
           <ErrorState
-            message={apodError || "Could not load Discovery of the Day."}
+            message={apodError || "Could not load the picture of the day."}
             onRetry={onRetryApod}
           />
         )}
         {apod && (
-          <div className="featured-apod-card">
-            <div className="featured-apod-media">
-              {apod.imageUrl && !apodImageFailed ? (
-                <button
-                  type="button"
-                  className="featured-apod-image-button"
-                  onClick={() => onOpenItem(apod)}
-                  aria-label={`Open ${apod.title} in image viewer`}
-                >
-                  <img
-                    className="featured-apod-image"
-                    src={apod.imageUrl}
-                    alt={apod.title}
-                    onError={() => setApodImageFailed(true)}
-                  />
-                </button>
-              ) : (
-                <div
-                  className="featured-apod-image-fallback img-fallback"
-                  role="img"
-                  aria-label={`Image unavailable: ${apod.title}`}
-                >
-                  Image unavailable
-                </div>
-              )}
-            </div>
-            <div className="featured-apod-content">
-              <span className="eyebrow">
-                {apod.isFallback
-                  ? "ARCHIVED APOD FALLBACK"
-                  : "DISCOVERY OF THE DAY"}
-              </span>
-              {apod.date && (
-                <time className="featured-apod-date" dateTime={apod.date}>
-                  {apod.date}
-                </time>
-              )}
+          <div className="apod-card">
+            <div
+              className="apod-media"
+              style={
+                apodImage ? { backgroundImage: `url(${apodImage})` } : undefined
+              }
+              role="img"
+              aria-label={apod.title}
+            />
+            <div className="apod-copy">
+              <p className="eyebrow">
+                PICTURE OF THE DAY{apod.date ? ` · ${apod.date}` : ""}
+              </p>
               <h2>{apod.title}</h2>
-              {apod.isFallback && (
-                <p className="featured-apod-fallback-note" role="status">
-                  Live APOD is unavailable. Showing an archived NASA image.
-                </p>
-              )}
               {(apod.description || apod.explanation) && (
-                <p
-                  className="featured-apod-description"
-                  title={apod.description || apod.explanation}
-                >
-                  {apod.description || apod.explanation}
+                <p>
+                  {(apod.description || apod.explanation || "").slice(0, 320)}
+                  {(apod.description || apod.explanation || "").length > 320
+                    ? "…"
+                    : ""}
                 </p>
               )}
               {apod.credit && (
-                <p className="muted-text">Credit: {apod.credit}</p>
+                <p>
+                  <small>Credit: {apod.credit}</small>
+                </p>
               )}
-              {apod.source && (
-                <p className="muted-text">Source: {apod.source}</p>
-              )}
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => onOpenItem(apod)}
-              >
-                View image
-              </button>
+              <div className="actions">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => onOpenItem(apod)}
+                >
+                  View full screen
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => onToggleSave(apod)}
+                >
+                  {savedIds.has(apod.id)
+                    ? "Saved to My Universe"
+                    : "Save to My Universe"}
+                </button>
+              </div>
             </div>
           </div>
         )}
       </section>
 
+      {quiz}
+
+      <div>
+        <form className="search-row" onSubmit={handleSubmit}>
+          <label htmlFor="discovery-query" className="sr-only">
+            Search NASA images
+          </label>
+          <input
+            ref={searchInput}
+            id="discovery-query"
+            type="search"
+            value={query}
+            placeholder="Search NASA images — try “Hubble” or “Orion nebula”"
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <button type="submit" className="btn btn-primary">
+            Search
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={surprise}
+          >
+            Surprise me
+          </button>
+        </form>
+      </div>
+
+      <div className="chip-row" role="group" aria-label="Category filters">
+        {FILTERS.map((tag) => (
+          <button
+            key={tag}
+            type="button"
+            className={`filter-chip ${filter === tag ? "is-active" : ""}`}
+            onClick={() => handleFilterClick(tag)}
+          >
+            {tag[0].toUpperCase() + tag.slice(1)}
+          </button>
+        ))}
+      </div>
+      <div className="chip-row">
+        <span className="chip-label">Try:</span>
+        {TRY_TOPICS.map((topic) => (
+          <button
+            key={topic}
+            type="button"
+            className="filter-chip"
+            onClick={() => runTopic(topic)}
+          >
+            {topic}
+          </button>
+        ))}
+      </div>
+
       {searchStatus === "loading" && (
-        <LoadingState label="Searching NASA library..." />
+        <LoadingState label="Searching the NASA library..." count={8} />
       )}
       {searchStatus === "error" && (
         <ErrorState
@@ -205,17 +230,21 @@ export function DiscoveriesView({
         <EmptyState message="No discovery images match your filter yet." />
       ) : null}
 
-      {canLoadMore && onLoadMore && (
+      {items.length > 0 && canLoadMore && onLoadMore && (
         <div className="load-more-row">
           <button
             type="button"
-            className="btn btn-secondary"
+            className="btn btn-secondary load-more"
             onClick={onLoadMore}
           >
             Load more
           </button>
         </div>
       )}
+
+      <p className="credit-line">
+        Images courtesy of NASA and the credited creators.
+      </p>
     </section>
   );
 }

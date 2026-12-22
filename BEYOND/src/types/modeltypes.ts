@@ -1,6 +1,5 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
-  types.ts —> the shared TypeScript types of the model. Every other file imports its types
+  types/modeltypes.ts —> the shared TypeScript types of the model. Every other file imports its types
   from here, so the shape of the data is written down in exactly one place.
   Types only. This file contains no code that runs.
 */
@@ -17,12 +16,28 @@ export interface Planet {
   facts: string[]; // A list of short facts.
   imageUrl?: string; // A picture of the planet (optional).
   searchTerm?: string; // The words used to search NASA for this planet (optional, the name is used if missing).
+  // Fields the 3D scene needs (see README_3D.md, "Required Planet Data"):
+  diameterKm: number; // Real diameter in km (used by Scale mode).
+  color: string; // Fallback colour of the planet.
+  radius: number; // Display radius in Visual mode.
+  orbitRadius: number; // Orbit distance in Visual mode.
+  orbitSpeed: number; // Orbit speed.
+  rotationSpeed: number; // Spin speed.
+  distanceAU?: number; // Distance from the Sun in AU (used by Scale mode).
+  hasRings?: boolean; // True for Saturn.
+  // Facts shown on the planet pages (optional, a dash is shown when missing).
+  orbitalPeriodDays?: number; // Length of one year in Earth days.
+  rotationHours?: number; // Length of one day in hours (negative = spins backwards).
+  gravityMs2?: number; // Surface gravity in m/s².
+  meanTempC?: number; // Mean temperature in °C.
+  moons?: number; // Number of known moons.
   [extra: string]: unknown; // Any other fields (diameter, distance, ...) are allowed and ignored by the model.
 }
 
 // One stop of the Grand Tour (data/tour file).
 export interface TourStop {
   planetId: string | null; // The planet to show at this stop or null to show the whole solar system.
+  path?: string; // The page this stop is about (stops after the planets).
   [extra: string]: unknown; // Any other fields (title, text etc) are allowed and ignored by the model.
 }
 
@@ -38,20 +53,26 @@ export interface NasaImage {
   credit?: string; // Who made the image.
   date?: string; // The date of the image.
   source?: string; // Where the image comes from.
+  keywords?: string[]; // Search keywords of the image.
 }
 
 // The picture of the day (Samat's sources/apodSource file).
 export interface ApodData {
-  id?: string;
   title: string; // The title of the picture.
   date?: string; // The date of the picture.
   explanation?: string; // The explanation text.
   imageUrl?: string; // The normal-size picture address.
   hdUrl?: string; // The large picture address.
   credit?: string; // Who made the picture.
+  id?: string;
   source?: string;
   mediaType?: "image" | "video";
   isFallback?: boolean;
+}
+
+// An error that may carry a built-in picture to show instead.
+export interface ApodError extends Error {
+  fallback?: ApodData; // The built-in picture (optional).
 }
 
 // The answer of one NASA image search.
@@ -114,6 +135,13 @@ export interface ProgressData {
   achievements: Record<string, number>; // The unlocked achievements: id → time of unlocking.
   searches: string[]; // The recent search words, newest first.
   awarded: string[]; // The keys of one-time point awards.
+  quiz?: QuizProgress; // Today's quiz answers (reset every day at midnight, Stockholm time).
+}
+
+// The daily quiz answers of one user.
+export interface QuizProgress {
+  day: string; // The Stockholm calendar day these answers belong to, e.g. "2026-12-21".
+  answers: Record<string, number>; // Question id → index of the chosen answer.
 }
 
 // One achievement rule.

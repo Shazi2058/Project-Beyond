@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   items.ts —> turns a planet or a NASA image into the plain object that is stored in the
   user's collection (My Universe). Only data shaping, no Redux, no database.
  
@@ -8,7 +7,7 @@
  */
 
 // Load the types of our own data.
-import type { CollectionItem, NasaImage, Planet } from "./types";
+import type { CollectionItem, NasaImage, Planet } from "../types/modeltypes";
 
 export const planetItemId = (planetId: string): string => `planet-${planetId}`; // Make the item id for a planet, for example "planet-saturn".
 

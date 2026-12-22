@@ -1,103 +1,132 @@
-// src/presenters/ExplorePresenter.tsx
-import React from "react";
-import { ExploreView, SpaceSceneProps } from "../views/ExploreView";
-import { AppUiState, PresenterActions, TourCardModel } from "../types/ui";
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { SUN_FACTS } from "../data/sun";
+import { ExploreView, type SpaceSceneProps } from "../views/ExploreView";
+import SpaceScene from "../components/SpaceScene";
+import { useAppDispatch, useAppSelector } from "../model/hooks";
+import {
+  selectApod,
+  selectCameraNonce,
+  selectCatalogue,
+  selectIntroSeen,
+  selectIsPlanetSaved,
+  selectPreferences,
+  selectSelectedId,
+  selectSelectedPlanet,
+  selectTour,
+  selectViewMode,
+} from "../model/selectors";
+import { setViewMode, resetView } from "../model/planetsSlice";
+import { openViewer, setIntroSeen } from "../model/uiSlice";
+import {
+  comparePlanets,
+  loadApod,
+  loadPlanetImages,
+  startGrandTour,
+  togglePlanet,
+  visitPlanet,
+} from "../model/thunks";
+import { useReducedMotion } from "../app/useReducedMotion";
+import { apodToDiscovery } from "./mappers";
 
-export interface ExplorePresenterProps {
-  state: AppUiState;
-  actions: PresenterActions;
-  onNavigate: (path: string) => void;
-  SpaceSceneComponent?: React.ComponentType<SpaceSceneProps>;
-  cameraNonce?: number;
+// Connects Hussein's 3D scene to the store. (The Sun is selectable, so we read the raw selected id here.)
+function ConnectedSpaceScene({
+  planets,
+  cameraNonce,
+  viewMode,
+  onSelectPlanet,
+}: SpaceSceneProps) {
+  const selectedId = useAppSelector(selectSelectedId);
+  const showLabels = useAppSelector(selectPreferences).showLabels;
+  const reducedMotion = useReducedMotion();
+  const introSeen = useAppSelector(selectIntroSeen);
+
+  return (
+    <SpaceScene
+      intro={!introSeen && !selectedId}
+      planets={planets}
+      selectedId={selectedId}
+      onSelect={onSelectPlanet}
+      showLabels={showLabels}
+      viewMode={viewMode}
+      reducedMotion={reducedMotion}
+      nonce={cameraNonce}
+    />
+  );
 }
 
-export function ExplorePresenter({
-  state,
-  actions,
-  onNavigate,
-  SpaceSceneComponent,
-  cameraNonce,
-}: ExplorePresenterProps) {
-  const selectedPlanet =
-    state.planets.find((p) => p.id === state.selectedPlanetId) ?? null;
+export function ExplorePresenter() {
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
 
-  const selectedPlanetImage = selectedPlanet
-    ? (state.planetImages[selectedPlanet.id]?.items?.[0] ?? null)
-    : null;
+  const planets = useAppSelector(selectCatalogue);
+  const selectedPlanet = useAppSelector(selectSelectedPlanet);
+  const viewMode = useAppSelector(selectViewMode);
+  const cameraNonce = useAppSelector(selectCameraNonce);
+  const preferences = useAppSelector(selectPreferences);
+  const introSeen = useAppSelector(selectIntroSeen);
+  const tourState = useAppSelector(selectTour);
+  const apod = useAppSelector(selectApod);
+  const reducedMotion = useReducedMotion();
+  const selectedRawId = useAppSelector(selectSelectedId);
+  const selectedId = selectedPlanet?.id ?? null;
+  const isSaved = useAppSelector((state) =>
+    selectedId ? selectIsPlanetSaved(state, selectedId) : false,
+  );
+  const selectedImage = useAppSelector((state) =>
+    selectedId
+      ? (state.discovery.planetImages[selectedId]?.items[0] ?? null)
+      : null,
+  );
 
-  const isSelectedPlanetSaved = selectedPlanet
-    ? Boolean(state.savedItems[`planet-${selectedPlanet.id}`])
-    : false;
-
-  const stop = state.tourStops[state.tour.step];
-  const tour: TourCardModel | null = state.tour.active
-    ? {
-        step: state.tour.step,
-        total: Math.max(state.tourStops.length, 1),
-        title:
-          stop?.title ?? selectedPlanet?.name ?? `Stop ${state.tour.step + 1}`,
-        description:
-          stop?.description ??
-          selectedPlanet?.description ??
-          "Guided tour through the solar system.",
-        planetId: stop?.planetId ?? selectedPlanet?.id ?? null,
-        planetName: selectedPlanet?.name,
-      }
-    : null;
+  useEffect(() => {
+    dispatch(loadApod());
+  }, [dispatch]);
 
   const handleSelectPlanet = (planetId: string | null) => {
-    actions.markIntroSeen?.(true);
-    actions.visitPlanet(planetId);
-    if (planetId) {
-      actions.loadPlanetImages(planetId);
-    }
-  };
-
-  const handleStartExploring = () => {
-    actions.markIntroSeen?.(true);
-    if (!state.selectedPlanetId && state.planets[0]) {
-      handleSelectPlanet(state.planets[0].id);
-    }
+    dispatch(setIntroSeen(true));
+    dispatch(visitPlanet(planetId));
+    if (planetId && planetId !== "sun") dispatch(loadPlanetImages(planetId));
   };
 
   const handleCompareFromPanel = (planetId: string) => {
-    const secondId =
-      state.comparisonIds.find((id) => id !== planetId) ??
-      state.planets.find((p) => p.id !== planetId)?.id ??
-      planetId;
-    actions.comparePlanets(planetId, secondId);
-    onNavigate("/compare");
+    const secondId = planets.find((p) => p.id !== planetId)?.id ?? planetId;
+    dispatch(comparePlanets(planetId, secondId));
+    navigate("/compare");
   };
 
   return (
     <ExploreView
-      planets={state.planets}
+      planets={planets}
       selectedPlanet={selectedPlanet}
-      selectedPlanetImage={selectedPlanetImage}
-      isSelectedPlanetSaved={isSelectedPlanetSaved}
-      viewMode={state.viewMode}
+      selectedPlanetImage={selectedImage}
+      isSelectedPlanetSaved={isSaved}
+      viewMode={viewMode}
       cameraNonce={cameraNonce}
-      temperatureUnit={state.preferences.temperatureUnit}
-      showIntro={!state.introSeen && !selectedPlanet && !state.tour.active}
-      apod={state.apod.data}
-      tour={tour}
-      SpaceSceneComponent={SpaceSceneComponent}
-      onStartExploring={handleStartExploring}
+      temperatureUnit={preferences.temperatureUnit}
+      reducedMotion={reducedMotion}
+      sunSelected={selectedRawId === "sun"}
+      showIntro={
+        !introSeen &&
+        !selectedPlanet &&
+        !tourState.active &&
+        selectedRawId !== "sun"
+      }
+      apod={apod.data ? apodToDiscovery(apod.data) : null}
+      SpaceSceneComponent={ConnectedSpaceScene}
+      onStartExploring={() => dispatch(setIntroSeen(true))}
       onSelectPlanet={handleSelectPlanet}
-      onChangeViewMode={actions.setViewMode}
-      onResetView={actions.resetView}
-      onStartTour={
-        state.features.grandTour ? actions.startGrandTour : undefined
-      }
-      onNextTour={actions.nextTourStop}
-      onPrevTour={actions.previousTourStop}
-      onExitTour={actions.leaveGrandTour}
-      onOpenPlanetDetail={(planetId) => onNavigate(`/planets/${planetId}`)}
-      onComparePlanet={
-        state.features.compare ? handleCompareFromPanel : undefined
-      }
-      onToggleSavePlanet={actions.togglePlanet}
-      onOpenDiscovery={actions.openViewer}
+      onChangeViewMode={(mode) => dispatch(setViewMode(mode))}
+      onResetView={() => dispatch(resetView())}
+      onStartTour={() => {
+        dispatch(setIntroSeen(true));
+        dispatch(startGrandTour());
+      }}
+      sunFacts={SUN_FACTS}
+      onOpenPlanetDetail={(planetId) => navigate(`/planets/${planetId}`)}
+      onComparePlanet={handleCompareFromPanel}
+      onToggleSavePlanet={(planet) => dispatch(togglePlanet(planet))}
+      onOpenDiscovery={(item) => dispatch(openViewer(item))}
     />
   );
 }

@@ -1,23 +1,26 @@
-// src/presenters/CollectionPresenter.tsx
-import React from "react";
+import { useNavigate } from "react-router-dom";
 import { CollectionView } from "../views/CollectionView";
-import {
-  ModelCollectionItem,
-  ModelNasaImage,
-  ProgressViewData,
-} from "../types/ui";
+import { useAppDispatch, useAppSelector } from "../model/hooks";
+import { selectCollectionList, selectProgressView } from "../model/selectors";
+import { removeSavedItem, saveNote } from "../model/thunks";
+import { openViewer } from "../model/uiSlice";
 
-export interface CollectionPresenterProps {
-  items: ModelCollectionItem[];
-  progress: ProgressViewData;
-  onRemoveItem: (itemId: string) => void;
-  onSaveNote: (itemId: string, note: string) => void;
-  onOpenPlanet: (planetId: string) => void;
-  onOpenImage: (image: ModelNasaImage) => void;
-}
+export function CollectionPresenter() {
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const items = useAppSelector(selectCollectionList);
+  const progress = useAppSelector(selectProgressView);
 
-export function CollectionPresenter(props: CollectionPresenterProps) {
-  return <CollectionView {...props} />;
+  return (
+    <CollectionView
+      items={items}
+      progress={progress}
+      onRemoveItem={(itemId) => dispatch(removeSavedItem(itemId))}
+      onSaveNote={(itemId, note) => dispatch(saveNote(itemId, note))}
+      onOpenPlanet={(planetId) => navigate(`/planets/${planetId}`)}
+      onOpenImage={(item) => dispatch(openViewer(item))}
+    />
+  );
 }
 
 export default CollectionPresenter;

@@ -1,9 +1,9 @@
-import React from "react";
+import type { FormEvent } from "react";
 
-export interface SearchBoxProps {
+interface SearchBoxProps {
   query: string;
   onQueryChange: (query: string) => void;
-  onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   placeholder?: string;
 }
 

@@ -1,41 +1,34 @@
-import React from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
-import { FEATURES } from "./features";
+import { Routes, Route, Navigate } from "react-router-dom";
+import { ExplorePresenter } from "../presenters/ExplorePresenter";
+import { PlanetsPresenter } from "../presenters/PlanetsPresenter";
+import { PlanetPresenter } from "../presenters/PlanetPresenter";
+import { DiscoveriesPresenter } from "../presenters/DiscoveriesPresenter";
+import { CollectionPresenter } from "../presenters/CollectionPresenter";
+import { ComparePresenter } from "../presenters/ComparePresenter";
+import { ProfilePresenter } from "../presenters/ProfilePresenter";
+import { SearchPresenter } from "../presenters/SearchPresenter";
+import { AboutPresenter } from "../presenters/AboutPresenter";
+import { SignInPresenter } from "../presenters/SignInPresenter";
 
-export interface AppRoutesProps {
-  presenters: {
-    explore: React.ReactNode;
-    planets: React.ReactNode;
-    planet: React.ReactNode;
-    discoveries: React.ReactNode;
-    collection: React.ReactNode;
-    compare: React.ReactNode;
-    profile: React.ReactNode;
-  };
-}
-
-export function AppRoutes({ presenters }: AppRoutesProps) {
+export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={presenters.explore} />
-      <Route path="/planets" element={presenters.planets} />
-      <Route path="/planets/:planetId" element={presenters.planet} />
-      <Route path="/discoveries" element={presenters.discoveries} />
-      <Route path="/collection" element={presenters.collection} />
-      {FEATURES.compare && (
-        <Route path="/compare" element={presenters.compare} />
-      )}
-      <Route path="/profile" element={presenters.profile} />
-      <Route path="/home" element={<Navigate to="/" replace />} />
+      <Route path="/" element={<ExplorePresenter />} />
+      <Route path="/explore" element={<ExplorePresenter />} />
+      <Route path="/planets" element={<PlanetsPresenter />} />
+      <Route path="/planets/:planetId" element={<PlanetPresenter />} />
+      <Route path="/discoveries" element={<DiscoveriesPresenter />} />
+      <Route path="/collection" element={<CollectionPresenter />} />
       <Route
-        path="*"
-        element={
-          <section className="page state-wrap">
-            <h1>Page not found</h1>
-            <p>The requested page is outside this universe.</p>
-          </section>
-        }
+        path="/my-universe"
+        element={<Navigate to="/collection" replace />}
       />
+      <Route path="/compare" element={<ComparePresenter />} />
+      <Route path="/profile" element={<ProfilePresenter />} />
+      <Route path="/search" element={<SearchPresenter />} />
+      <Route path="/signin" element={<SignInPresenter />} />
+      <Route path="/about" element={<AboutPresenter />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

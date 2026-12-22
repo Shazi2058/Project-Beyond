@@ -130,10 +130,7 @@ export async function getText(
 
   const timeoutMs = getTimeoutMs(options.timeoutMs);
   const controller = new AbortController();
-  const timeoutId = globalThis.setTimeout(
-    () => controller.abort(),
-    timeoutMs,
-  );
+  const timeoutId = globalThis.setTimeout(() => controller.abort(), timeoutMs);
 
   let signal = controller.signal;
   let removeSignalListeners = () => {};
@@ -191,13 +188,17 @@ export function stripHtml(html: string = ""): string {
     .replace(/&quot;/gi, '"')
     .replace(/&#(\d+);/g, (entity, decimal: string) => {
       const codePoint = Number(decimal);
-      return Number.isInteger(codePoint) && codePoint >= 0 && codePoint <= 0x10ffff
+      return Number.isInteger(codePoint) &&
+        codePoint >= 0 &&
+        codePoint <= 0x10ffff
         ? String.fromCodePoint(codePoint)
         : entity;
     })
     .replace(/&#x([0-9a-f]+);/gi, (entity, hex: string) => {
       const codePoint = Number.parseInt(hex, 16);
-      return Number.isInteger(codePoint) && codePoint >= 0 && codePoint <= 0x10ffff
+      return Number.isInteger(codePoint) &&
+        codePoint >= 0 &&
+        codePoint <= 0x10ffff
         ? String.fromCodePoint(codePoint)
         : entity;
     })

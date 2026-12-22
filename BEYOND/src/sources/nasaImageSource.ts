@@ -145,8 +145,7 @@ function getImageUrls(item: NasaItem): { standard: string; hd: string } {
     (link) =>
       link.render === "image" &&
       typeof link.href === "string" &&
-      (link.href.startsWith("https://") ||
-        link.href.startsWith("http://")),
+      (link.href.startsWith("https://") || link.href.startsWith("http://")),
   );
   const standard =
     imageLinks.find((link) => /~(thumb|small|medium)\./i.test(link.href))
@@ -178,7 +177,7 @@ function normalizeImage(item: NasaItem): NasaImage | null {
   const description = stripHtml(
     safeString(
       metadata.description,
-    safeString(metadata.description_508, "No description available."),
+      safeString(metadata.description_508, "No description available."),
     ),
   );
 

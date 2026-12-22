@@ -1,6 +1,5 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
-  authSource.ts —> everything about WHO the user is. register, sign in, sign out and a
+  authSource.js —> everything about WHO the user is. register, sign in, sign out and a
   listener that tells the app when the signed-in user changes.
  
   Firebase Authentication when Firebase is configured; otherwise, we use a built-in GUEST user so the app still works offline.
@@ -20,7 +19,7 @@ import {
 } from "firebase/auth";
 
 import { auth, isFirebaseConfigured } from "./firebase"; // Load the sign-in service and the "is Firebase on?" flag.
-import type { AppUser, AuthMode } from "../model/types"; // Load the types of our own data.
+import type { AppUser, AuthMode } from "../types/modeltypes"; // Load the types of our own data.
 
 // The sign-in service as a value that is surely there (we only use it when Firebase is on).
 const firebaseAuth = auth as Auth;
@@ -139,6 +138,13 @@ export async function signInGoogle(): Promise<AppUser | null> {
     new GoogleAuthProvider(),
   );
   return toAppUser(credential.user); // Return the signed-in user in our small format.
+}
+
+// Change the name of the signed-in account.
+export async function updateAccountName(name: string): Promise<AppUser | null> {
+  if (!isFirebaseConfigured || !firebaseAuth.currentUser) return null; // Only real accounts have a name to change.
+  await updateProfile(firebaseAuth.currentUser, { displayName: name }); // Save the new name on the account.
+  return toAppUser(firebaseAuth.currentUser); // Return the user with the new name.
 }
 
 // Sign the current user out.

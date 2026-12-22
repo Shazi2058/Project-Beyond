@@ -1,207 +1,275 @@
 @media (max-width: 1100px) {
-  .planets-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .discoveries-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .achievements-strip {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .planet-facts-grid,
+  .planets-grid,
+  .discoveries-grid,
   .related-images-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .mode-caption {
-    display: none;
+  .planet-stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-}
-
-@media (max-width: 768px) {
-  .page {
-    width: min(calc(100% - 32px), var(--max-width));
-    padding-top: 88px;
+  .stats-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .stat-rank {
+    grid-column: 1 / -1;
+  }
+  .header-search {
+    width: 170px;
   }
   .app-header {
-    height: auto;
-    min-height: 58px;
-    padding: 8px 16px;
-  }
-  .brand strong {
-    display: none;
-  }
-  .primary-nav {
-    overflow-x: auto;
+    gap: 16px;
+    padding: 0 20px;
   }
   .nav-link {
-    white-space: nowrap;
-    padding: 8px;
+    padding: 0 10px;
+  }
+}
+@media (max-width: 900px) {
+  .profile-columns {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 860px) {
+  .profile-view {
+    width: min(calc(100% - 32px), 1040px);
+  }
+  h1 {
+    font-size: 38px;
+  }
+  .page,
+  .page-narrow,
+  .footer-inner {
+    width: min(calc(100% - 32px), var(--page-w));
+  }
+  :root {
+    --header-h: 104px;
+  }
+  /* Two rows: logo, search and avatar on top; the page links scroll sideways below. */
+  .app-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: 56px 48px;
+    align-items: center;
+    gap: 0 12px;
+    padding: 0 16px;
+  }
+  .brand {
+    grid-area: 1 / 1;
+  }
+  .header-spacer {
+    display: none;
+  }
+  .header-search {
+    display: block;
+    grid-area: 1 / 2;
+    width: auto;
+    min-width: 0;
   }
   .profile-avatar {
-    flex: 0 0 34px;
+    grid-area: 1 / 3;
+  }
+  .primary-nav {
+    grid-area: 2 / 1 / 3 / 4;
+    height: 48px;
+    margin: 0 -16px;
+    padding: 0 8px;
+    overflow-x: auto;
+    border-top: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+  .primary-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .primary-nav .nav-link {
+    flex: none;
   }
   .section-banner {
-    align-items: start;
     flex-direction: column;
-  }
-  .app-footer {
-    width: calc(100% - 32px);
-    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
   }
   .planets-grid,
   .discoveries-grid,
+  .related-images-grid,
   .collection-cards-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .planet-hero {
+  .planet-hero,
+  .moons-panel,
+  .weight-panel,
+  .apod-card,
+  .scale-stage-card {
     grid-template-columns: 1fr;
-    gap: 12px;
   }
   .planet-hero-art {
-    height: 300px;
+    height: 320px;
   }
-  .planet-stat-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .planet-facts-grid,
-  .related-images-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .explore-view {
-    min-height: 680px;
-    padding: 58px 16px 16px;
-  }
-  .explore-canvas-wrap {
-    height: 520px;
-  }
-  .planet-info-panel {
-    left: 12px;
-    right: 12px;
-    top: auto;
-    bottom: 12px;
-    width: auto;
-    max-height: 56%;
-  }
-  .tour-card {
-    left: 12px;
-    bottom: 12px;
-  }
-  .dock-buttons {
-    max-width: 100%;
-    overflow-x: auto;
-  }
-  .scale-stage-card {
+  .quiz-answers {
     grid-template-columns: 1fr 1fr;
   }
-  .metric-row {
-    grid-template-columns: 120px 1fr 1fr;
+  .footer-inner {
+    grid-template-columns: 1fr 1fr;
   }
-  .stats-grid {
-    grid-template-columns: 1fr;
+  .explore-controls-bar {
+    max-width: calc(100% - 32px);
+    left: 16px;
+  }
+  .planet-info-panel,
+  .tour-card,
+  .tour-card.over-dock {
+    top: auto;
+    right: 12px;
+    left: 12px;
+    bottom: 96px;
+    width: auto;
+    max-height: 55%;
+  }
+  .intro-hero-overlay {
+    padding: 0 24px;
+  }
+  .intro-title {
+    letter-spacing: 0.16em;
+  }
+  .intro-apod-box {
+    display: none;
   }
   .image-viewer-dialog {
     grid-template-columns: 1fr;
-    overflow-y: auto;
+    grid-template-rows: minmax(0, 45%) minmax(0, 1fr);
+    overflow: hidden;
   }
-  .image-viewer-dialog img {
-    height: 48vh;
+  .bar-row {
+    grid-template-columns: 70px 1fr 100px;
   }
-  .featured-apod-card {
-    grid-template-columns: minmax(0, 1fr);
+  .rank-summary-box {
+    min-width: 0;
+  }
+  .profile-head h1 {
+    font-size: 30px;
   }
 }
-
-@media (max-width: 480px) {
-  .app-header {
-    gap: 8px;
+@media (max-width: 640px) {
+  .brand strong {
+    font-size: 15px;
+    letter-spacing: 0.24em;
   }
-  .primary-nav .nav-link:nth-last-child(n + 4) {
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+  }
+  /* Home intro: text on top, planets below, no labels over the title. */
+  .intro-hero-overlay {
+    justify-content: flex-start;
+    padding: 36px 24px 0;
+    background: linear-gradient(
+      180deg,
+      rgba(7, 11, 24, 0.75) 0%,
+      rgba(7, 11, 24, 0.2) 55%,
+      transparent 75%
+    );
+  }
+  .intro-title {
+    font-size: clamp(44px, 15vw, 72px);
+  }
+  .intro-subtitle {
+    margin-bottom: 20px;
+    font-size: 20px;
+  }
+  .intro-actions {
+    gap: 10px;
+  }
+  .intro-actions .btn-lg {
+    padding: 16px 26px;
+    font-size: 17px;
+  }
+  .explore-canvas-wrap:has(.intro-hero-overlay) .scene-label {
     display: none;
   }
-  .profile-avatar {
-    display: none;
+  .intro-apod-box {
+    left: 16px;
+    right: 16px;
+    bottom: 44px;
+    width: auto;
   }
-  .page {
-    width: calc(100% - 24px);
-  }
-  h1 {
-    font-size: 2.5rem;
-  }
-  .explore-controls-bar {
-    height: auto;
-    flex-wrap: wrap;
-  }
-  .explore-canvas-wrap {
-    height: 470px;
-  }
-  .dock-hint {
+  .intro-copyright {
+    right: 16px;
+    left: 16px;
+    bottom: 14px;
     text-align: center;
   }
-  .dock-buttons {
+
+  .profile-hero-body {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 0 18px;
+  }
+  .profile-identity {
     width: 100%;
-    justify-content: start;
+    padding-top: 0;
   }
-  .dock-planet-btn {
-    flex: 0 0 auto;
+  .profile-hero-action {
+    width: 100%;
   }
+  .profile-hero-action .btn {
+    width: 100%;
+  }
+  .profile-note {
+    margin: 16px 18px 18px;
+  }
+  .profile-view h1 {
+    font-size: 28px;
+  }
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .profile-card {
+    padding: 18px;
+  }
+}
+@media (max-width: 520px) {
   .planets-grid,
   .discoveries-grid,
-  .collection-cards-grid,
-  .planet-stat-grid,
-  .planet-facts-grid,
   .related-images-grid,
-  .achievements-strip {
+  .collection-cards-grid,
+  .stats-grid,
+  .planet-stat-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .collection-cards-grid {
     grid-template-columns: 1fr;
   }
-  .planet-card-art {
-    height: 210px;
-  }
-  .featured-apod-card {
-    gap: 16px;
-    padding: 16px;
-  }
-  .discovery-search-form {
-    width: 100%;
-  }
-  .filter-bar {
-    overflow-x: auto;
-  }
-  .filter-chip {
-    flex: 0 0 auto;
-  }
-  .saved-entry-card {
-    padding: 12px;
-  }
-  .note-editor {
+  .footer-inner {
     grid-template-columns: 1fr;
   }
-  .scale-stage-card {
-    grid-template-columns: 1fr;
-  }
-  .metric-row {
-    grid-template-columns: 1fr;
-  }
-  .metric-bar-track {
-    max-width: 100%;
+  .search-row {
+    flex-wrap: wrap;
   }
   .compare-controls {
-    width: 100%;
     flex-wrap: wrap;
   }
   .preference-row {
-    align-items: start;
     flex-direction: column;
+    align-items: flex-start;
   }
-  .app-footer {
-    grid-template-columns: 1fr;
+  .preference-row > div:first-child {
+    flex: none;
   }
-  .image-viewer-dialog img {
-    height: 38vh;
+  .preference-row .segmented-control {
+    width: 100%;
   }
-  .planet-info-panel {
-    max-height: 62%;
+  .preference-row .seg-btn {
+    flex: 1;
+    padding: 0 8px;
   }
-  .tour-card {
-    width: calc(100% - 24px);
+  .name-actions .btn {
+    flex: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

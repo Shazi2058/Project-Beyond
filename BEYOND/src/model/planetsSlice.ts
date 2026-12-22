@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   planetsSlice —> the planet catalogue, which planet is selected, the 3D view mode and the
   Grand Tour position.
  
@@ -13,11 +12,11 @@
 // Load the function that creates a slice.
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
-// Load the list of planets from the catalogue (data/catalogue.ts).
+// Load the list of planets from Person 2's data file.
 import { PLANETS } from "../data/catalogue";
 
 // Load the type of a planet.
-import type { Planet } from "./types";
+import type { Planet } from "../types/modeltypes";
 
 // The shape of this part of the state.
 interface PlanetsState {
@@ -30,7 +29,7 @@ interface PlanetsState {
 
 // The state at the start.
 const initialState: PlanetsState = {
-  catalogue: PLANETS as unknown as Planet[], // The list of all planets (Person 2's data).
+  catalogue: PLANETS as Planet[], // The list of all planets (Person 2's data).
   selectedId: null, // Nothing is selected.
   cameraNonce: 0, // The camera counter starts at 0.
   viewMode: "visual", // The easy-to-navigate mode.

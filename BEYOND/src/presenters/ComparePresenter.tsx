@@ -1,23 +1,21 @@
-// src/presenters/ComparePresenter.tsx
-import React from "react";
 import { CompareView } from "../views/CompareView";
-import { AppUiState, PresenterActions } from "../types/ui";
+import { useAppDispatch, useAppSelector } from "../model/hooks";
+import { selectCatalogue, selectComparisonIds } from "../model/selectors";
+import { swapComparison } from "../model/comparisonSlice";
+import { comparePlanets } from "../model/thunks";
 
-export interface ComparePresenterProps {
-  state: AppUiState;
-  actions: PresenterActions;
-}
-
-export function ComparePresenter({ state, actions }: ComparePresenterProps) {
-  const [firstId = null, secondId = null] = state.comparisonIds;
+export function ComparePresenter() {
+  const dispatch = useAppDispatch();
+  const planets = useAppSelector(selectCatalogue);
+  const [firstId = null, secondId = null] = useAppSelector(selectComparisonIds);
 
   return (
     <CompareView
-      planets={state.planets}
+      planets={planets}
       firstId={firstId}
       secondId={secondId}
-      onSelectPair={actions.comparePlanets}
-      onSwap={actions.swapComparison}
+      onSelectPair={(first, second) => dispatch(comparePlanets(first, second))}
+      onSwap={() => dispatch(swapComparison())}
     />
   );
 }

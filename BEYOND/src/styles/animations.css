@@ -40,11 +40,9 @@
 .planet-info-panel,
 .tour-card,
 .image-viewer-dialog {
-  animation: panel-in 280ms ease both;
+  animation: panel-in 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.state-spinner {
-  animation: spin 800ms linear infinite;
-}
+
 @keyframes scene-label-in {
   from {
     opacity: 0;

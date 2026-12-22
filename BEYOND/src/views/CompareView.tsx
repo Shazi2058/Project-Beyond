@@ -1,7 +1,10 @@
 // src/views/CompareView.tsx
 import React from "react";
-import { PlanetItem } from "../types/ui";
+import type { PlanetItem } from "../types/ui";
 import { EmptyState } from "../components/States";
+import { PlanetThumb } from "../components/PlanetThumb";
+import { SwapIcon } from "../components/Icons";
+import { formatRatioNote } from "../components/planetFormat";
 
 export interface CompareViewProps {
   planets: PlanetItem[];
@@ -13,6 +16,7 @@ export interface CompareViewProps {
 
 interface MetricSpec {
   label: string;
+  ratioNote: string | null;
   firstText: string;
   secondText: string;
   firstRatio: number;
@@ -60,6 +64,7 @@ export function CompareView({
   const metrics: MetricSpec[] = [
     {
       label: "Diameter",
+      ratioNote: formatRatioNote(left.name, d1, right.name, d2),
       firstText: `${d1.toLocaleString()} km`,
       secondText: `${d2.toLocaleString()} km`,
       firstRatio: Math.round((d1 / maxD) * 100),
@@ -67,6 +72,7 @@ export function CompareView({
     },
     {
       label: "Distance from the Sun",
+      ratioNote: formatRatioNote(left.name, dist1, right.name, dist2),
       firstText: `${dist1} AU`,
       secondText: `${dist2} AU`,
       firstRatio: Math.round((dist1 / maxDist) * 100),
@@ -74,6 +80,7 @@ export function CompareView({
     },
     {
       label: "Year length",
+      ratioNote: formatRatioNote(left.name, yr1, right.name, yr2),
       firstText: `${yr1.toFixed(1)} Earth years`,
       secondText: `${yr2.toFixed(1)} Earth years`,
       firstRatio: Math.round((yr1 / maxYr) * 100),
@@ -81,6 +88,7 @@ export function CompareView({
     },
     {
       label: "Day length",
+      ratioNote: formatRatioNote(left.name, day1, right.name, day2),
       firstText: `${day1} hours`,
       secondText: `${day2} hours`,
       firstRatio: Math.round((day1 / maxDay) * 100),
@@ -88,6 +96,7 @@ export function CompareView({
     },
     {
       label: "Surface gravity",
+      ratioNote: formatRatioNote(left.name, g1, right.name, g2),
       firstText: `${g1} m/s²`,
       secondText: `${g2} m/s²`,
       firstRatio: Math.round((g1 / maxG) * 100),
@@ -95,6 +104,7 @@ export function CompareView({
     },
     {
       label: "Known moons",
+      ratioNote: formatRatioNote(left.name, m1, right.name, m2),
       firstText: `${m1}`,
       secondText: `${m2}`,
       firstRatio: Math.round((m1 / maxM) * 100),
@@ -111,13 +121,13 @@ export function CompareView({
     <section className="page compare-view" aria-label="Planet comparison">
       <div className="section-banner">
         <div>
-          <p className="eyebrow">PLANET COMPARISON</p>
+          <p className="eyebrow">COMPARE</p>
           <h1>
-            {left.name} vs {right.name}
+            {left.name} <span className="accent-2">vs</span> {right.name}
           </h1>
           {widthRatio && (
             <p className="lead">
-              {widerName} is {widthRatio}x wider than {narrowerName}.
+              {widerName} is {widthRatio}× wider than {narrowerName}.
             </p>
           )}
         </div>
@@ -140,11 +150,11 @@ export function CompareView({
 
           <button
             type="button"
-            className="btn btn-secondary"
+            className="swap-btn"
             onClick={onSwap}
             aria-label="Swap compared planets"
           >
-            ⇅
+            <SwapIcon />
           </button>
 
           <label htmlFor="select-planet-b" className="sr-only">
@@ -165,38 +175,46 @@ export function CompareView({
       </div>
 
       <div className="scale-stage-card">
-        <div className="scale-planet-column">
-          {left.imageUrl ? (
-            <img src={left.imageUrl} alt={left.name} />
-          ) : (
-            <div className="placeholder-visual">
-              <span>{left.name}</span>
+        {[left, right].map((planet) => {
+          const px = Math.max(
+            28,
+            Math.round(((planet.diameterKm ?? 0) / maxD) * 260),
+          );
+          return (
+            <div key={planet.id} className="scale-planet-column">
+              {planet.imageUrl ? (
+                <img
+                  src={planet.imageUrl}
+                  alt={planet.name}
+                  style={{ width: px }}
+                />
+              ) : (
+                <PlanetThumb
+                  id={planet.id}
+                  color={planet.color}
+                  size={px}
+                  hasRings={false}
+                />
+              )}
+              <strong>{planet.name}</strong>
             </div>
-          )}
-          <strong>{left.name}</strong>
-        </div>
-
-        <div className="scale-planet-column">
-          {right.imageUrl ? (
-            <img src={right.imageUrl} alt={right.name} />
-          ) : (
-            <div className="placeholder-visual">
-              <span>{right.name}</span>
-            </div>
-          )}
-          <strong>{right.name}</strong>
-        </div>
+          );
+        })}
+        <p className="scale-note">
+          Planet sizes are drawn to the same scale. Distances are not.
+        </p>
       </div>
 
       <div className="comparison-bars-panel">
         {metrics.map((metric) => (
           <div key={metric.label} className="comparison-metric-block">
             <div className="comparison-metric-header">
-              <span>{metric.label}</span>
-              <span>
-                {left.name}: {metric.firstText} · {right.name}:{" "}
-                {metric.secondText}
-              </span>
+              <span className="comparison-metric-title">{metric.label}</span>
+              {metric.ratioNote && (
+                <span className="comparison-metric-ratio">
+                  {metric.ratioNote}
+                </span>
+              )}
             </div>
 
             <div className="bar-row">

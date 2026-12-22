@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   progressSlice —> the user's exploration progress: points, recently visited objects,
   explored planets, comparisons, achievements and recent searches.
  
@@ -11,7 +10,7 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 // Load the types of our own data.
-import type { HistoryEntry, ProgressData } from "./types";
+import type { HistoryEntry, ProgressData } from "../types/modeltypes";
 
 // The progress as it lives in the state: the saved data plus the app-only `loaded` flag.
 export interface ProgressState extends ProgressData {
@@ -129,6 +128,23 @@ const progressSlice = createSlice({
       },
     },
 
+    // The user answered a daily quiz question. A new day starts a fresh set of answers.
+    quizAnswered(
+      state,
+      action: PayloadAction<{
+        day: string;
+        questionId: string;
+        choice: number;
+      }>,
+    ) {
+      const { day, questionId, choice } = action.payload;
+      if (!state.quiz || state.quiz.day !== day)
+        state.quiz = { day, answers: {} };
+      // One try per question per day: the first answer counts.
+      if (state.quiz.answers[questionId] === undefined)
+        state.quiz.answers[questionId] = choice;
+    },
+
     // Data arrived from the database (null means a new user).
     setProgress(
       _state,
@@ -152,6 +168,7 @@ export const {
   clearSearches,
   pointsAwarded,
   achievementUnlocked,
+  quizAnswered,
   setProgress,
   clearProgress,
 } = progressSlice.actions;

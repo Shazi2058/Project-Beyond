@@ -1,6 +1,4 @@
-import React from "react";
-
-export interface SaveButtonProps {
+interface SaveButtonProps {
   saved?: boolean;
   onToggle: () => void;
   labelSaved?: string;

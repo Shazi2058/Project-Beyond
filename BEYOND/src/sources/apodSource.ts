@@ -1,6 +1,8 @@
 import { getJson, stripHtml } from "./http";
+import { config } from "../config";
 
 // NASA Science's public APOD JSON feed supports browser requests and needs no API key.
+// When VITE_NASA_API_KEY is set in .env, the official api.nasa.gov APOD service is tried first.
 const APOD_FEED_URL =
   "https://science.nasa.gov/wp-json/wp/v2/apod-basic?per_page=1";
 
@@ -39,8 +41,7 @@ export const FALLBACK_APOD: Apod = {
   hdUrl:
     "https://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2014/october/butterflyblue_hst_3919.jpg?w=3919&h=3745&fit=clip&crop=faces%2Cfocalpoint",
   mediaType: "image",
-  credit:
-    "NASA, ESA, Hubble SM4 ERO Team; reprocessing: Francesco Antonucci",
+  credit: "NASA, ESA, Hubble SM4 ERO Team; reprocessing: Francesco Antonucci",
   source: "NASA APOD archive",
   isFallback: true,
 };
@@ -65,8 +66,7 @@ function isValidDate(value: unknown): value is string {
 
   const date = new Date(`${value}T00:00:00Z`);
   return (
-    Number.isFinite(date.getTime()) &&
-    date.toISOString().slice(0, 10) === value
+    Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
   );
 }
 function getImageFromHtml(value: unknown): string | undefined {
@@ -104,8 +104,8 @@ function normalizeApod(item: ApodFeedItem): Apod {
 
   const imageUrl = getImageUrl(
     isVideo
-      ? item.thumbnail_url ?? getImageFromHtml(item.basic_html)
-      : getImageFromHtml(item.basic_html) ?? item.hdurl,
+      ? (item.thumbnail_url ?? getImageFromHtml(item.basic_html))
+      : (getImageFromHtml(item.basic_html) ?? item.hdurl),
   );
   const hdUrl = getImageUrl(item.hdurl) ?? imageUrl;
   if (!imageUrl) {
@@ -142,11 +142,32 @@ function normalizeApod(item: ApodFeedItem): Apod {
   };
 }
 
+// The official APOD API (needs the key from .env). Its fields are close to the feed's, so the same checks are used.
+async function fetchApodFromApi(key: string): Promise<Apod> {
+  const url = `https://api.nasa.gov/planetary/apod?thumbs=true&api_key=${encodeURIComponent(key)}`;
+  const item = await getJson<unknown>(url);
+  if (!isRecord(item)) throw new Error("NASA APOD API returned no data.");
+  const raw = item as ApodFeedItem & { url?: unknown };
+  // Give the API's "url" to the shared normaliser as the image address.
+  return normalizeApod({
+    ...raw,
+    basic_html:
+      typeof raw.url === "string" && raw.media_type === "image"
+        ? `<img src="${raw.url}">`
+        : raw.basic_html,
+  });
+}
+
 export async function fetchApod(): Promise<Apod> {
+  if (config.nasaApiKey) {
+    try {
+      return await fetchApodFromApi(config.nasaApiKey);
+    } catch {
+      // Wrong key, rate limit or network problem: fall back to the key-free feed below.
+    }
+  }
   try {
-    const response = await getJson<unknown>(
-      APOD_FEED_URL,
-    );
+    const response = await getJson<unknown>(APOD_FEED_URL);
     const item = Array.isArray(response) ? response[0] : response;
     if (!isRecord(item)) {
       throw new Error("NASA APOD feed returned no entries.");

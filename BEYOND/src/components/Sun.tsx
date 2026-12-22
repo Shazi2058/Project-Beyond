@@ -1,17 +1,29 @@
 import { useMemo, useRef, useState } from "react";
 import { useFrame, type RootState } from "@react-three/fiber";
 import type { ThreeEvent } from "@react-three/fiber";
-import type { Group, Mesh } from "three";
-import { useCursor } from "@react-three/drei";
+import { BackSide, type Group, type Mesh } from "three";
+import { Html, useCursor } from "@react-three/drei";
 import { getSunTexture } from "./planetTexture";
 
 type SunProps = {
   selected: boolean;
-  onSelect: (id: string, sunGroup: Group) => void;
+  onSelect: (id: string) => void;
   reduced?: boolean;
+  tracker?: Map<string, Group>;
+  focusDimmed?: boolean;
+  showLabels?: boolean;
+  anyFocused?: boolean;
 };
 
-export default function Sun({ selected, onSelect, reduced = false }: SunProps) {
+export default function Sun({
+  selected,
+  onSelect,
+  reduced = false,
+  tracker,
+  focusDimmed = false,
+  showLabels = true,
+  anyFocused = false,
+}: SunProps) {
   const sunRef = useRef<Group | null>(null);
   const surfaceRef = useRef<Mesh | null>(null);
   const [hovered, setHovered] = useState(false);
@@ -19,7 +31,7 @@ export default function Sun({ selected, onSelect, reduced = false }: SunProps) {
 
   function selectSun(event: ThreeEvent<MouseEvent>): void {
     event.stopPropagation();
-    if (sunRef.current !== null) onSelect("sun", sunRef.current);
+    onSelect("sun");
   }
 
   function startHover(): void {
@@ -31,8 +43,12 @@ export default function Sun({ selected, onSelect, reduced = false }: SunProps) {
   }
 
   function rotateSun(_state: RootState, delta: number): void {
+    if (sunRef.current) {
+      sunRef.current.userData.radius = 1;
+      tracker?.set("sun", sunRef.current);
+    }
     if (surfaceRef.current && !reduced) {
-      surfaceRef.current.rotation.y += delta * 0.04;
+      surfaceRef.current.rotation.y += Math.min(delta, 0.05) * 0.04;
     }
   }
 
@@ -42,19 +58,43 @@ export default function Sun({ selected, onSelect, reduced = false }: SunProps) {
 
   return (
     <group ref={sunRef}>
+      {(selected || hovered || (showLabels && !anyFocused)) && (
+        <Html
+          position={[0, 1.55, 0]}
+          center
+          className={`scene-label${selected ? " is-selected" : ""}`}
+          style={{ pointerEvents: "none" }}
+        >
+          Sun
+        </Html>
+      )}
       <pointLight color="#ffd27f" intensity={40} />
       <mesh
+        raycast={() => null}
+        scale={focusDimmed ? 1.12 : selected ? 1.3 : 1.26}
+      >
+        <sphereGeometry args={[1, 32, 32]} />
+        <meshBasicMaterial
+          color="#ff9b35"
+          transparent
+          opacity={selected ? 0.16 : focusDimmed ? 0.03 : 0.11}
+          side={BackSide}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+      <mesh
         ref={surfaceRef}
+        scale={focusDimmed ? 0.42 : 1}
         onClick={selectSun}
         onPointerOver={startHover}
         onPointerOut={stopHover}
       >
         <sphereGeometry args={[1, 32, 32]} />
-        <meshStandardMaterial
+        <meshBasicMaterial
           map={sunTexture}
-          color="#ffb54a"
-          emissive="#ff8500"
-          emissiveIntensity={selected ? 3 : hovered ? 2.5 : 2}
+          color="#ffffff"
+          toneMapped={false}
         />
       </mesh>
     </group>

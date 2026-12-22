@@ -1,16 +1,16 @@
 // src/views/ExploreView.tsx
-import React, { Suspense } from "react";
-import {
+import React from "react";
+import { Link } from "react-router-dom";
+import type {
   DiscoveryItem,
   PlanetItem,
   TemperatureUnit,
-  TourCardModel,
   ViewMode,
 } from "../types/ui";
 import { PlanetInfoPanel } from "../components/PlanetInfoPanel";
-import { TourCard } from "../components/TourCard";
-import { LoadingState } from "../components/States";
-import { SceneBoundary } from "../components/SceneBoundary";
+import { PlanetThumb } from "../components/PlanetThumb";
+import { SunInfoPanel, type SunFacts } from "../components/SunInfoPanel";
+export type { ViewMode };
 
 export interface SpaceSceneProps {
   planets: PlanetItem[];
@@ -28,20 +28,19 @@ export interface ExploreViewProps {
   viewMode: ViewMode;
   cameraNonce?: number;
   temperatureUnit?: TemperatureUnit;
+  reducedMotion?: boolean;
   showIntro: boolean;
+  sunSelected?: boolean;
   apod?: DiscoveryItem | null;
-  tour: TourCardModel | null;
   SpaceSceneComponent?: React.ComponentType<SpaceSceneProps>;
   onStartExploring: () => void;
   onSelectPlanet: (planetId: string | null) => void;
   onChangeViewMode: (mode: ViewMode) => void;
   onResetView: () => void;
-  onStartTour?: () => void;
-  onNextTour: () => void;
-  onPrevTour: () => void;
-  onExitTour: () => void;
+  onStartTour: () => void;
   onOpenPlanetDetail: (planetId: string) => void;
-  onComparePlanet?: (planetId: string) => void;
+  sunFacts: SunFacts;
+  onComparePlanet: (planetId: string) => void;
   onToggleSavePlanet: (planet: PlanetItem) => void;
   onOpenDiscovery?: (item: DiscoveryItem) => void;
 }
@@ -54,77 +53,64 @@ export function ExploreView({
   viewMode,
   cameraNonce,
   temperatureUnit = "C",
+  reducedMotion = false,
   showIntro,
+  sunSelected = false,
   apod,
-  tour,
   SpaceSceneComponent,
   onStartExploring,
   onSelectPlanet,
   onChangeViewMode,
   onResetView,
   onStartTour,
-  onNextTour,
-  onPrevTour,
-  onExitTour,
   onOpenPlanetDetail,
+  sunFacts,
   onComparePlanet,
   onToggleSavePlanet,
   onOpenDiscovery,
 }: ExploreViewProps) {
-  // Simple planet buttons: used when there is no 3D scene or when it cannot start (no WebGL).
-  const fallbackScene = (
-    <div
-      className="solar-canvas-fallback"
-      role="region"
-      aria-label="Solar system planets"
-    >
-      <p className="fallback-label">Solar system</p>
-      <div className="fallback-planet-nodes">
-        {planets.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            className={`planet-node ${selectedPlanet?.id === p.id ? "is-selected" : ""}`}
-            onClick={() => onSelectPlanet(p.id)}
-          >
-            {p.name}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-
   return (
     <section
-      className="page explore-view"
+      className={`explore-view ${showIntro ? "is-intro" : ""}`}
       aria-label="Solar System Exploration"
     >
-      <div className="explore-controls-bar">
-        <div className="segmented-control" role="group" aria-label="View mode">
-          <button
-            type="button"
-            className={`seg-btn ${viewMode === "visual" ? "is-active" : ""}`}
-            onClick={() => onChangeViewMode("visual")}
-          >
-            Visual
-          </button>
-          <button
-            type="button"
-            className={`seg-btn ${viewMode === "scale" ? "is-active" : ""}`}
-            onClick={() => onChangeViewMode("scale")}
-          >
-            Scale
-          </button>
-        </div>
+      <div className="explore-canvas-wrap">
+        <div className="explore-controls-bar" hidden={showIntro}>
+          <div className="mode-group">
+            <div
+              className="segmented-control"
+              role="group"
+              aria-label="View mode"
+            >
+              <button
+                type="button"
+                className={`seg-btn ${viewMode === "visual" ? "is-active" : ""}`}
+                onClick={() => onChangeViewMode("visual")}
+              >
+                Visual
+              </button>
+              <button
+                type="button"
+                className={`seg-btn ${viewMode === "scale" ? "is-active" : ""}`}
+                onClick={() => onChangeViewMode("scale")}
+              >
+                Scale
+              </button>
+            </div>
 
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={onResetView}
-        >
-          Reset view
-        </button>
-        {onStartTour && (
+            <p className="mode-caption">
+              {viewMode === "visual"
+                ? "Visual mode: sizes and distances are adjusted so every planet is easy to see and navigate. Not to scale."
+                : "Scale mode: relative sizes adjusted for scientific comparison."}
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={onResetView}
+          >
+            Reset view
+          </button>
           <button
             type="button"
             className="btn btn-secondary"
@@ -132,99 +118,145 @@ export function ExploreView({
           >
             Grand Tour
           </button>
-        )}
-
-        <p className="mode-caption">
-          {viewMode === "visual"
-            ? "Visual mode: sizes and distances are adjusted so every planet is easy to see and navigate. Not to scale."
-            : "Scale mode: relative sizes adjusted for scientific comparison."}
-        </p>
-      </div>
-
-      <div className="explore-canvas-wrap">
-        {SpaceSceneComponent ? (
-          <SceneBoundary fallback={fallbackScene}>
-            <Suspense
-              fallback={<LoadingState label="Loading the solar system..." />}
-            >
-              <SpaceSceneComponent
-                planets={planets}
-                selectedId={selectedPlanet?.id ?? null}
-                cameraNonce={cameraNonce}
-                viewMode={viewMode}
-                onSelectPlanet={onSelectPlanet}
-              />
-            </Suspense>
-          </SceneBoundary>
-        ) : (
-          fallbackScene
-        )}
+        </div>
 
         {showIntro && (
           <div className="intro-hero-overlay">
             <p className="intro-kicker">AN IMMERSIVE UNIVERSE EXPLORER</p>
             <h1 className="intro-title">BEYOND</h1>
             <p className="intro-subtitle">Your universe is waiting.</p>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={onStartExploring}
-            >
-              Start exploring →
-            </button>
+            <div className="intro-actions">
+              <button
+                type="button"
+                className="btn btn-primary btn-lg"
+                onClick={onStartExploring}
+              >
+                Start exploring →
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-lg"
+                onClick={onStartTour}
+              >
+                Take the Grand Tour
+              </button>
+            </div>
 
             {apod && onOpenDiscovery && (
-              <div className="intro-apod-box">
+              <button
+                type="button"
+                className="intro-apod-box"
+                onClick={() => onOpenDiscovery(apod)}
+              >
                 <span className="apod-kicker">DISCOVERY OF THE DAY</span>
-                <strong>{apod.title}</strong>
-                {apod.credit && <small>{apod.credit}</small>}
-                <button
-                  type="button"
-                  className="btn btn-link"
-                  onClick={() => onOpenDiscovery(apod)}
-                >
-                  Inspect
-                </button>
-              </div>
+                <span className="apod-row">
+                  <span className="apod-thumb" aria-hidden="true">
+                    {apod.imageUrl && (
+                      <img
+                        src={apod.imageUrl}
+                        alt=""
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
+                      />
+                    )}
+                  </span>
+                  <span className="apod-text">
+                    <strong>{apod.title}</strong>
+                    {apod.credit && <small>{apod.credit}</small>}
+                  </span>
+                </span>
+              </button>
             )}
           </div>
         )}
 
-        <TourCard
-          tour={tour}
-          onNext={onNextTour}
-          onPrevious={onPrevTour}
-          onExit={onExitTour}
-          onOpenPlanet={onOpenPlanetDetail}
-        />
+        {SpaceSceneComponent ? (
+          <SpaceSceneComponent
+            planets={planets}
+            selectedId={selectedPlanet?.id ?? null}
+            cameraNonce={cameraNonce}
+            viewMode={viewMode}
+            onSelectPlanet={onSelectPlanet}
+          />
+        ) : (
+          <div
+            className="solar-canvas-fallback"
+            role="region"
+            aria-label="3D Solar System"
+          >
+            <p className="fallback-label">3D Solar System Scene</p>
+            <div className="fallback-planet-nodes">
+              {planets.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={`planet-node ${selectedPlanet?.id === p.id ? "is-selected" : ""}`}
+                  onClick={() => onSelectPlanet(p.id)}
+                >
+                  {p.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {sunSelected && (
+          <SunInfoPanel facts={sunFacts} onClose={() => onSelectPlanet(null)} />
+        )}
 
         <PlanetInfoPanel
+          key={selectedPlanet?.id ?? "none"}
           planet={selectedPlanet}
           image={selectedPlanetImage}
           saved={isSelectedPlanetSaved}
           unit={temperatureUnit}
+          reducedMotion={reducedMotion}
           onClose={() => onSelectPlanet(null)}
           onOpen={onOpenPlanetDetail}
           onCompare={onComparePlanet}
           onSave={onToggleSavePlanet}
         />
-      </div>
 
-      <div className="planet-dock" aria-label="Select a planet">
-        <p className="dock-hint">
-          Drag to rotate · scroll or pinch to zoom · click a planet
-        </p>
-        <div className="dock-buttons">
-          {planets.map((planet) => (
+        {showIntro && (
+          <p className="intro-copyright">
+            © 2026 BEYOND · Imagery &amp; data courtesy of NASA ·{" "}
+            <Link to="/about">Credits</Link>
+          </p>
+        )}
+
+        <div className="planet-dock" aria-label="Select a planet">
+          <div className="dock-buttons">
             <button
-              key={planet.id}
               type="button"
-              className={`dock-planet-btn ${selectedPlanet?.id === planet.id ? "is-active" : ""}`}
-              onClick={() => onSelectPlanet(planet.id)}
+              className={`dock-planet-btn ${sunSelected ? "is-active" : ""}`}
+              onClick={() => onSelectPlanet("sun")}
+              aria-pressed={sunSelected}
             >
-              {planet.name}
+              <span className="sun-dot" aria-hidden="true" />
+              Sun
             </button>
-          ))}
+            {planets.map((planet) => (
+              <button
+                key={planet.id}
+                type="button"
+                className={`dock-planet-btn ${selectedPlanet?.id === planet.id ? "is-active" : ""}`}
+                onClick={() => onSelectPlanet(planet.id)}
+                aria-pressed={selectedPlanet?.id === planet.id}
+              >
+                <PlanetThumb
+                  id={planet.id}
+                  color={planet.color}
+                  size={30}
+                  hasRings={planet.hasRings}
+                />
+                {planet.name}
+              </button>
+            ))}
+          </div>
+          <p className="dock-hint">
+            Drag to rotate · scroll or pinch to zoom · click a planet
+          </p>
         </div>
       </div>
     </section>

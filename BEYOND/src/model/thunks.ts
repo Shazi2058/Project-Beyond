@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   thunks.ts —> every user ACTION in the app, written as one readable function.
  
   A thunk is a function that can do several steps in order. Presenters call exactly ONE of
@@ -97,7 +96,7 @@ import type {
   NasaImage,
   Planet,
   TourStop,
-} from "./types";
+} from "../types/modeltypes";
 
 const TOUR_STOPS = RAW_TOUR_STOPS as unknown as TourStop[]; // The Grand Tour stops, typed.
 
@@ -295,6 +294,11 @@ export const visitPlanet =
   (planetId: string | null): AppThunk =>
   (dispatch, getState) => {
     const state = getState(); // Read the current state.
+    // The 3D scene can also select the Sun ("sun"). It is not in the catalogue, so select it without recording a visit.
+    if (planetId === "sun") {
+      dispatch(selectPlanet("sun"));
+      return;
+    }
     const planet = state.planets.catalogue.find((p) => p.id === planetId); // Find the planet in the catalogue.
     // If there is no such planet (or null was given)close the selection.
     if (!planet) {
@@ -388,7 +392,9 @@ export const loadApod =
       const message =
         error instanceof Error ? error.message : "NASA APOD request failed.";
       const fallback =
-        error instanceof ApodFetchError ? toApodData(error.fallback) : undefined;
+        error instanceof ApodFetchError
+          ? toApodData(error.fallback)
+          : undefined;
       dispatch(
         apodFailed({
           message,
@@ -526,6 +532,32 @@ export const signIn = (email: string, password: string) =>
 export const signInWithGoogle = () => runAuth(() => auth.signInGoogle()); // Sign in with Google.
 
 export const signOut = () => runAuth(() => auth.signOutUser()); // Sign out.
+
+// Change the account name. Returns true when it worked. The profile document is saved by sideEffects (setUser).
+export const changeAccountName =
+  (name: string): AppThunk<Promise<boolean>> =>
+  async (dispatch) => {
+    const clean = name.trim().replace(/\s+/g, " ");
+    if (!clean || clean.length > 40) return false;
+    try {
+      const user = await auth.updateAccountName(clean);
+      if (!user) return false;
+      dispatch(setUser(user));
+      dispatch(
+        pushToast({ kind: "success", title: "Name updated", body: clean }),
+      );
+      return true;
+    } catch (error) {
+      dispatch(
+        pushToast({
+          kind: "error",
+          title: "Could not update your name",
+          body: auth.friendlyAuthError(error),
+        }),
+      );
+      return false;
+    }
+  };
 
 // Register. Afterwards set the user again: Firebase announced them before their name was saved.
 

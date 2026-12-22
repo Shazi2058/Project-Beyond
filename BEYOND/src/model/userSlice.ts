@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   userSlice —> who is signed in, the state of the sign-in form and the user's preferences.
  
   use is null for a visitor who is not signed in. status stays loading until Firebase
@@ -9,7 +8,7 @@
  */
 
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit"; // Load the function that creates a slice.
-import type { AppUser, AuthMode, Preferences } from "./types"; // Load the types of our own data.
+import type { AppUser, AuthMode, Preferences } from "../types/modeltypes"; // Load the types of our own data.
 
 // The shape of this part of the state.
 interface UserState {

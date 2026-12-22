@@ -1,5 +1,4 @@
 /*
-  Authored by Muhammad Shahwaiz Abbasi · 2026
   hooks.ts —> the two React-Redux hooks, already typed for our store.
   Presenters use these instead of the plain useSelector / useDispatch, so TypeScript knows
   the shape of the state and that dispatch accepts our thunks.

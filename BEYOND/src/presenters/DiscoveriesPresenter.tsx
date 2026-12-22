@@ -1,61 +1,70 @@
-// src/presenters/DiscoveriesPresenter.tsx
-import React, { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { DiscoveriesView } from "../views/DiscoveriesView";
-import { AppUiState, DiscoveryItem, PresenterActions } from "../types/ui";
+import { useAppDispatch, useAppSelector } from "../model/hooks";
+import {
+  selectApod,
+  selectCanLoadMore,
+  selectImageSearch,
+  selectSavedImageIds,
+} from "../model/selectors";
+import {
+  loadApod,
+  loadMoreImages,
+  loadStarterImages,
+  searchImages,
+  toggleImage,
+} from "../model/thunks";
+import { openViewer } from "../model/uiSlice";
+import { QuizPresenter } from "./QuizPresenter";
+import { apodToDiscovery } from "./mappers";
+import type { DiscoveryItem } from "../types/ui";
 
-export interface DiscoveriesPresenterProps {
-  state: AppUiState;
-  actions: PresenterActions;
-  canLoadMore?: boolean;
-}
+export function DiscoveriesPresenter() {
+  const dispatch = useAppDispatch();
+  const apod = useAppSelector(selectApod);
+  const search = useAppSelector(selectImageSearch);
+  const canLoadMore = useAppSelector(selectCanLoadMore);
+  const savedImageIds = useAppSelector(selectSavedImageIds);
+  const planetImages = useAppSelector((state) => state.discovery.planetImages);
 
-export function DiscoveriesPresenter({
-  state,
-  actions,
-  canLoadMore,
-}: DiscoveriesPresenterProps) {
   useEffect(() => {
-    if (state.apod.status === "idle") {
-      actions.loadApod();
-    }
-  }, [state.apod.status, actions]);
+    dispatch(loadApod());
+    dispatch(loadStarterImages());
+  }, [dispatch]);
 
-  useEffect(() => {
-    actions.loadStarterImages(); // fills the page the first time it opens
-  }, [actions]);
-
-  const savedIds = new Set<string>();
-  Object.values(state.savedItems).forEach((entry) => {
-    if (entry.objectType === "image") {
-      savedIds.add(entry.objectId);
-    }
-  });
-
-  const combined: DiscoveryItem[] =
-    state.search.status === "idle"
-      ? Object.values(state.planetImages).flatMap((planet) => planet.items)
-      : state.search.results;
-  // The same NASA image can appear for several planets; show each id once.
-  const items = combined.filter(
-    (item, index) =>
-      combined.findIndex((other) => other.id === item.id) === index,
+  const apodItem = useMemo(
+    () => (apod.data ? apodToDiscovery(apod.data) : null),
+    [apod.data],
   );
+  const savedIds = useMemo(
+    () => new Set(Object.keys(savedImageIds)),
+    [savedImageIds],
+  );
+
+  // Search results when the user searched; otherwise the picture of the day and the planet pictures loaded so far.
+  const items: DiscoveryItem[] = search.results.length
+    ? search.results
+    : [
+        ...(apodItem ? [apodItem] : []),
+        ...Object.values(planetImages).flatMap((entry) => entry.items),
+      ];
 
   return (
     <DiscoveriesView
-      apodStatus={state.apod.status}
-      apod={state.apod.data}
-      apodError={state.apod.error}
-      searchStatus={state.search.status}
-      searchError={state.search.error}
+      apodStatus={apod.status}
+      apod={apodItem}
+      apodError={apod.error}
+      searchStatus={search.status}
+      searchError={search.error}
       items={items}
       savedIds={savedIds}
-      onRetryApod={actions.loadApod}
-      onSearch={actions.searchImages}
-      onOpenItem={actions.openViewer}
-      onToggleSave={actions.toggleImage}
       canLoadMore={canLoadMore}
-      onLoadMore={actions.loadMoreImages}
+      quiz={<QuizPresenter />}
+      onLoadMore={() => dispatch(loadMoreImages())}
+      onRetryApod={() => dispatch(loadApod())}
+      onSearch={(query, filter) => dispatch(searchImages(query, filter))}
+      onOpenItem={(item) => dispatch(openViewer(item))}
+      onToggleSave={(item) => dispatch(toggleImage(item))}
     />
   );
 }

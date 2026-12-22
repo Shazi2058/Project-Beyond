@@ -1,74 +1,92 @@
-import React from "react";
+type SkeletonVariant = "grid" | "hero" | "rows";
 
-export interface LoadingStateProps {
-  label?: string;
-  compact?: boolean;
-}
-
-export interface ErrorStateProps {
-  title?: string;
-  message?: string;
-  onRetry?: () => void;
-  compact?: boolean;
-}
-
-export interface EmptyStateProps {
-  title?: string;
-  message?: string;
-  action?: React.ReactNode;
+// Grey placeholder shapes that look like the content that is about to load.
+function SkeletonCard() {
+  return (
+    <div className="skeleton-card" aria-hidden="true">
+      <span className="skeleton skeleton-media" />
+      <span className="skeleton skeleton-line skeleton-line-short" />
+      <span className="skeleton skeleton-line" />
+      <span className="skeleton skeleton-line skeleton-line-mid" />
+    </div>
+  );
 }
 
 export function LoadingState({
   label = "Loading...",
-  compact = false,
-}: LoadingStateProps) {
+  variant = "grid",
+  count = 6,
+}: {
+  label?: string;
+  variant?: SkeletonVariant;
+  count?: number;
+}) {
   return (
-    <section
-      className={`state-wrap${compact ? " state-compact" : ""}`}
-      role="status"
-      aria-live="polite"
-      style={compact ? { minHeight: "auto", padding: "12px" } : undefined}
-    >
-      <span className="state-spinner" aria-hidden="true" />
-      <p>{label}</p>
+    <div className="skeleton-wrap" role="status" aria-busy="true">
+      <span className="sr-only">{label}</span>
+      {variant === "grid" && (
+        <div className="skeleton-grid" aria-hidden="true">
+          {Array.from({ length: count }, (_, i) => (
+            <SkeletonCard key={i} />
+          ))}
+        </div>
+      )}
+      {variant === "hero" && (
+        <div className="skeleton-hero" aria-hidden="true">
+          <span className="skeleton skeleton-hero-media" />
+          <div className="skeleton-hero-text">
+            <span className="skeleton skeleton-line skeleton-line-short" />
+            <span className="skeleton skeleton-title" />
+            <span className="skeleton skeleton-line" />
+            <span className="skeleton skeleton-line" />
+            <span className="skeleton skeleton-line skeleton-line-mid" />
+          </div>
+        </div>
+      )}
+      {variant === "rows" && (
+        <div className="skeleton-rows" aria-hidden="true">
+          {Array.from({ length: count }, (_, i) => (
+            <div key={i} className="skeleton-row">
+              <span className="skeleton skeleton-thumb" />
+              <div className="skeleton-row-text">
+                <span className="skeleton skeleton-line skeleton-line-mid" />
+                <span className="skeleton skeleton-line skeleton-line-short" />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function EmptyState({
+  message = "Nothing to show yet.",
+}: {
+  message?: string;
+}) {
+  return (
+    <section className="state-wrap empty-state">
+      <p>{message}</p>
     </section>
   );
 }
 
 export function ErrorState({
-  title,
   message = "Something went wrong.",
   onRetry,
-  compact = false,
-}: ErrorStateProps) {
+}: {
+  message?: string;
+  onRetry?: () => void;
+}) {
   return (
-    <section
-      className={`state-wrap error-state${compact ? " state-compact" : ""}`}
-      role="alert"
-      aria-live="assertive"
-      style={compact ? { minHeight: "auto", padding: "12px" } : undefined}
-    >
-      {title && <h2>{title}</h2>}
+    <section className="state-wrap error-state" role="alert">
       <p>{message}</p>
       {onRetry && (
         <button type="button" className="btn btn-secondary" onClick={onRetry}>
           Try again
         </button>
       )}
-    </section>
-  );
-}
-
-export function EmptyState({
-  title,
-  message = "Nothing to show yet.",
-  action,
-}: EmptyStateProps) {
-  return (
-    <section className="state-wrap empty-state">
-      {title && <h2>{title}</h2>}
-      <p>{message}</p>
-      {action != null && <div className="state-action">{action}</div>}
     </section>
   );
 }
