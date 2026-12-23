@@ -13,6 +13,8 @@
 ![three.js](https://img.shields.io/badge/three.js-0.160-black?logo=threedotjs&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth_%2B_Firestore-ffca28?logo=firebase&logoColor=black)
 
+<a href="https://beyond00000.web.app/"><img alt="Live demo" src="https://img.shields.io/badge/Live_demo-beyond00000.web.app-4f8cff?style=for-the-badge&logo=firebase&logoColor=white"></a>
+
 *Group **Undefined Behavior** · DH2642 / ID2216 · Interaction Programming and the Dynamic Web*
 
 </div>
@@ -78,7 +80,7 @@ Placeholder values such as `your_…` are ignored automatically, so an unfilled 
 npm run dev
 ```
 
-Open <http://localhost:5173>.
+Open <http://localhost:5173>. To try the app without installing anything, use the [live demo](https://beyond00000.web.app/).
 
 ### Scripts
 
