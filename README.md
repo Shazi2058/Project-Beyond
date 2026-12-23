@@ -13,11 +13,7 @@
 ![three.js](https://img.shields.io/badge/three.js-0.160-black?logo=threedotjs&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth_%2B_Firestore-ffca28?logo=firebase&logoColor=black)
 
-**[🚀 Live demo](APP_URL)**
-
-**[🚀 Live demo](APP_URL)**
-
-### 🚀 [**Live demo: beyond00000.web.app**](https://beyond00000.web.app/)
+<a href="https://beyond00000.web.app/"><img alt="Live demo" src="https://img.shields.io/badge/Live_demo-beyond00000.web.app-4f8cff?style=for-the-badge&logo=firebase&logoColor=white"></a>
 
 *Group **Undefined Behavior** · DH2642 / ID2216 · Interaction Programming and the Dynamic Web*
 
@@ -29,17 +25,7 @@
 
 BEYOND turns space facts into something you can explore instead of just read. Start in a 3D solar system, click a planet to learn about it, compare worlds side by side, browse NASA's Astronomy Picture of the Day and image archive, and save what inspires you to a personal, cloud-synced collection.
 
-**Try it now:** the deployed app is available at <https://beyond00000.web.app/>. No setup is needed to explore it as a guest; sign in with email or Google to save your collection to your account.
-
 > BEYOND is a student project and is not affiliated with NASA. Imagery and data courtesy of NASA.
-
-### Live demo
-
-The app is deployed at **[APP_URL](APP_URL)**. You can explore as a guest right away, or sign in with email/password or Google to save your discoveries and progress to your own account.
-
-### Live demo
-
-The deployed app is available at **[APP_URL](APP_URL)**. You can explore it as a guest, or sign in with email/password or Google to save your discoveries and progress to your own account.
 
 ### Features
 
@@ -94,7 +80,7 @@ Placeholder values such as `your_…` are ignored automatically, so an unfilled 
 npm run dev
 ```
 
-Open <http://localhost:5173>. To try the app without installing anything, use the [live demo](APP_URL).
+Open <http://localhost:5173>. To try the app without installing anything, use the [live demo](https://beyond00000.web.app/).
 
 ### Scripts
 
